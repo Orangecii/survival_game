@@ -1,0 +1,26 @@
+import { InventoryConfig } from "../config/inventory.config";
+import type { ItemAmounts } from "./items";
+
+export const Recipes = {
+  axe: { cost: { wood: 2, stone: 2 }, output: { axe: 1 } },
+  pick: { cost: { wood: 3, stone: 2 }, output: { pick: 1 } },
+  spear: { cost: { wood: 3, stone: 1 }, output: { spear: 1 } },
+  bow: { cost: { wood: 3, rope: 2 }, output: { bow: 1 } },
+  arrow: { cost: { wood: 1, stone: 1 }, output: { arrow: 5 } },
+  armor: { cost: { hide: 3, rope: 1 }, output: { armor: 1 } },
+  torch: { cost: { wood: 1, coal: 1 }, output: { torch: 1 } },
+  bandage: { cost: { herb: 3 }, output: { bandage: 1 } },
+  rope: { cost: { fiber: 2 }, output: { rope: 1 } },
+  pack: { cost: { rope: 2, wood: 2 }, extraSlots: InventoryConfig.extraSlots },
+} satisfies Record<
+  string,
+  { cost: ItemAmounts } & ({ output: ItemAmounts } | { extraSlots: number })
+>;
+
+export type RecipeId = keyof typeof Recipes;
+
+export function isRecipe(id: string): id is RecipeId {
+  return Object.hasOwn(Recipes, id);
+}
+
+export const recipeIds = Object.keys(Recipes) as RecipeId[];

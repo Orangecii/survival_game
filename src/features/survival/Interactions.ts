@@ -1,0 +1,171 @@
+import { Config } from "../../config/game.config";
+import type { Game } from "../../core/Game";
+import { Items, itemEntries, type ItemAmounts, type ItemId } from "../../data/items";
+import type { Point } from "../../utils/math";
+import { Tile, tileCenter, type TileState, type TileType } from "../../world/Tile";
+import type { Player } from "../player/Player";
+
+interface Target extends Point {
+  label: string;
+  run: () => void;
+}
+
+export const Interactions = {
+  // Gợi ý trên màn hình và phím tương tác dùng chung cách chọn mục tiêu.
+  findTarget(game: Game): Target | null {
+    const { player, world, combat } = game;
+    const drop = combat.drops.find(
+      (item) =>
+        Math.hypot(item.x - player.x, item.y - player.y) < 42 && world.clearPath(player, item),
+    );
+    if (drop) {
+      return {
+        x: Math.floor(drop.x / Config.tileSize),
+        y: Math.floor(drop.y / Config.tileSize),
+        label: "Nhặt thịt và da",
+        run() {
+          if (Interactions.collect(game, drop.loot))
+            combat.drops.splice(combat.drops.indexOf(drop), 1);
+        },
+      };
+    }
+    const fx = player.x + player.dir.x * 20;
+    const fy = player.y + player.dir.y * 20;
+    const column = Math.floor(player.x / Config.tileSize);
+    const row = Math.floor(player.y / Config.tileSize);
+    let best = null;
+    let closest = 44;
+    for (let y = row - 1; y <= row + 1; y++) {
+      for (let x = column - 1; x <= column + 1; x++) {
+        const tile = world.tiles[y]?.[x];
+        if (!tile?.active) continue;
+        const distance = Math.hypot(tileCenter(x) - fx, tileCenter(y) - fy);
+        if (distance >= closest) continue;
+        const action = this.actionFor(tile.type, player);
+        if (!action) continue;
+        best = { x, y, label: action.label, run: () => action.run(game, tile) };
+        closest = distance;
+      }
+    }
+    return best;
+  },
+
+  actionFor(type: TileType, player: Player) {
+    const bag = player.inventory;
+    switch (type) {
+      case Tile.WATER:
+        return { label: "Uống nước", run: this.drink };
+      case Tile.BUSH:
+        return { label: "Hái quả", run: this.harvest };
+      case Tile.TREE:
+        return { label: bag.held?.id === "axe" ? "Đốn bằng rìu" : "Chặt cây", run: this.chop };
+      case Tile.ROCK:
+        return {
+          label: bag.held?.id === "pick" ? "Khai thác đá và than" : "Nhặt đá",
+          run: this.mine,
+        };
+      case Tile.FIRE:
+        if (bag.held?.id === "meat") return { label: "Nướng thịt", run: this.cook };
+        return {
+          label: bag.count("wood") > 0 ? "Thêm củi (1 gỗ)" : "Cần gỗ để thêm củi",
+          run: this.addFuel,
+        };
+      default:
+        return null;
+    }
+  },
+
+  interact(game: Game) {
+    if (game.dead || game.paused) return;
+    const target = this.findTarget(game);
+    if (!target) return;
+    target.run();
+    game.player.clampStats();
+  },
+
+  drink(game: Game) {
+    const { player } = game;
+    if (player.drinkCooldown > 0) return;
+    player.thirst += 22;
+    player.drinkCooldown = 0.35;
+    game.say("Bạn uống nước.", "#7cc4ff");
+  },
+
+  harvest(game: Game, tile: TileState) {
+    if (!Interactions.collect(game, { food: 2, herb: 1 })) return;
+    game.world.deplete(tile, 45);
+  },
+
+  collect(game: Game, loot: ItemAmounts, tool: ItemId | null = null) {
+    const bag = game.player.inventory;
+    if (!bag.exchange({}, loot)) {
+      game.say("Túi đầy. Nhấn I để sắp xếp đồ.", "#ffbf78");
+      return false;
+    }
+    const gains = itemEntries(loot).map(([id, n]) => "+" + n + " " + Items[id].name.toLowerCase());
+    if (tool && bag.wearTool()) gains.push(Items[tool].name + " đã hỏng");
+    game.say(gains.join(" · "), "#a7ed97");
+    return true;
+  },
+
+  chop(game: Game, tile: TileState) {
+    const axe = game.player.inventory.held?.id === "axe";
+    const wood = axe ? 3 - tile.hits : 1;
+    const loot: ItemAmounts = { wood };
+    if (tile.hits + wood >= 3) loot.fiber = 1;
+    if (!Interactions.collect(game, loot, axe ? "axe" : null)) return;
+    tile.hits += wood;
+    tile.shake = 0.25;
+    game.world.changingTiles.add(tile);
+    if (tile.hits >= 3) game.world.deplete(tile, 90);
+  },
+
+  mine(game: Game, tile: TileState) {
+    const pick = game.player.inventory.held?.id === "pick";
+    const loot = pick ? { stone: 4, coal: 1 } : { stone: 2 };
+    if (!Interactions.collect(game, loot, pick ? "pick" : null)) return;
+    game.world.deplete(tile, 75);
+  },
+
+  cook(game: Game) {
+    if (!game.world.fireLit) return game.say("Chọn gỗ rồi nhấn E để nhóm lửa.", "#ffbf78");
+    const bag = game.player.inventory;
+    if (!bag.exchange({ meat: 1 }, { roast: 1 }))
+      return game.say("Cần chỗ trống cho thịt nướng.", "#ffbf78");
+    game.say("+1 thịt nướng · Cầm thịt và nhấn F để ăn.", "#ffdc93");
+  },
+
+  addFuel(game: Game) {
+    const { player, world } = game;
+    if (!player.inventory.exchange({ wood: 1 }, {})) {
+      game.say("Bạn chưa có gỗ!", "#ff8a8a");
+      return;
+    }
+    world.fuel = Math.min(Config.maxFuel, world.fuel + 4);
+    game.say("🔥 Lửa cháy to hơn", "#ffb347");
+  },
+
+  eat(game: Game) {
+    if (game.dead || game.paused) return;
+    const index = game.player.inventory.slots.findIndex((slot) => slot?.id === "food");
+    if (index < 0) return game.say("Hết thức ăn!", "#ff8a8a");
+    this.use(game, index);
+  },
+
+  use(game: Game, index: number) {
+    if (game.dead) return;
+    const { player } = game;
+    const slot = player.inventory.slots[index];
+    if (!slot) return game.say("Ô này đang trống.");
+    const item = Items[slot.id];
+    if (!item.stat) return game.say(item.info);
+    if (item.stat === "hp" && player.hp >= Config.maxStat) return game.say("Máu đã đầy.");
+    player.inventory.removeOne(index);
+    player[item.stat] += item.gain;
+    player.clampStats();
+    game.say(
+      item.stat === "hp" ? "Đã băng vết thương." : "Đã ăn " + item.name.toLowerCase() + ".",
+      "#9be37a",
+    );
+  },
+};
