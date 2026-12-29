@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinh tồn</title>
+<style>
+  :root { --bg:#dff1e0; --card:#ffffffcc; --ink:#1d2b1f; --muted:#5b6b5e; }
+  body.night { --bg:#14192b; --card:#222a44cc; --ink:#e8ecff; --muted:#9aa4c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; justify-content:center; padding:24px 12px;
+         font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink);
+         transition:background .6s,color .6s; }
+  .game { width:100%; max-width:520px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border-radius:16px; padding:16px; backdrop-filter:blur(6px); }
+  header { display:flex; justify-content:space-between; align-items:center; }
+  h1 { margin:0; font-size:20px; }
+  .clock { font-size:15px; color:var(--muted); }
+  .stat { display:grid; grid-template-columns:90px 1fr 36px; align-items:center; gap:10px; margin:8px 0; font-size:14px; }
+  .bar { height:12px; background:#0000001a; border-radius:99px; overflow:hidden; }
+  .fill { height:100%; border-radius:99px; transition:width .3s, background .3s; }
+  .inv { display:flex; gap:10px; }
+  .inv div { flex:1; text-align:center; padding:10px 4px; border-radius:12px; background:#00000012; font-size:14px; }
+  .inv b { display:block; font-size:22px; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { padding:14px; font-size:15px; border:0; border-radius:12px; cursor:pointer;
+           background:#2f7d4a; color:#fff; transition:transform .1s, opacity .2s; }
+  button:hover:not(:disabled) { transform:translateY(-1px); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button small { display:block; opacity:.8; font-size:11px; margin-top:2px; }
+  #log { height:150px; overflow-y:auto; font-size:13px; line-height:1.5; }
+  #log p { margin:0 0 4px; }
+  #log .bad { color:#d9534f; } #log .good { color:#2e9e57; }
+  #over { display:none; text-align:center; }
+  #over h2 { margin:0 0 6px; color:#d9534f; }
+  #over button { background:#d9534f; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="card">
+    <header>
+      <h1>🏝️ Sinh tồn</h1>
+      <span class="clock" id="clock"></span>
+    </header>
+  </div>
+
+  <div class="card" id="stats"></div>
+
+  <div class="card inv">
+    <div>🍖<b id="inv-food">0</b>Thức ăn</div>
+    <div>💧<b id="inv-water">0</b>Nước</div>
+    <div>🪵<b id="inv-wood">0</b>Gỗ</div>
+  </div>
+
+  <div class="card actions" id="actions">
+    <button data-a="forage">🔍 Kiếm đồ<small>-15 năng lượng, 2 giờ</small></button>
+    <button data-a="rest">😴 Nghỉ<small>+40 năng lượng, 6 giờ</small></button>
+    <button data-a="eat">🍖 Ăn<small>+30 đói</small></button>
+    <button data-a="drink">💧 Uống<small>+30 khát</small></button>
+  </div>
+
+  <div class="card" id="over">
+    <h2>💀 GAME OVER</h2>
+    <div id="over-text"></div>
+    <button id="restart">Chơi lại</button>
+  </div>
+
+  <div class="card" id="log"></div>
+</div>
+
+<script>
+const MAX = 100;
+const STATS = [
+  { key:"hp",     label:"❤️ Máu",       color:"#e5484d" },
+  { key:"hunger", label:"🍖 Đói",       color:"#f5a524" },
+  { key:"thirst", label:"💧 Khát",      color:"#3b82f6" },
+  { key:"energy", label:"⚡ Năng lượng", color:"#a855f7" },
+];
+
+let g;
+
+function newGame() {
+  g = { hp:100, hunger:100, thirst:100, energy:100,
+        inv:{ food:1, water:1, wood:0 },
+        day:1, hour:6, night:false, dead:false };
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("over").style.display = "none";
+  log("Bạn tỉnh dậy trên một hòn đảo hoang. Hãy sống sót!");
+  render();
+}
+
+// ---- Logic (giống game.py) ----
+function clamp() {
+  for (const s of STATS) g[s.key] = Math.max(0, Math.min(MAX, g[s.key]));
+}
+
+function tick() {
+  g.hunger -= 3; g.thirst -= 4; g.energy -= 1;
+
+  if (g.hunger <= 0) g.hp -= 5;
+  if (g.thirst <= 0) g.hp -= 8;
+  if (g.energy <= 0) g.hp -= 3;
+
+  if (g.night && Math.random() < 0.08) {
+    log("🐺 Thú dữ tấn công! -20 máu", "bad");
+    g.hp -= 20;
+  }
+  if (g.hunger > 50 && g.thirst > 50) g.hp += 1;
+  clamp();
+}
+
+function advance(hours) {
+  for (let i = 0; i < hours; i++) {
+    g.hour++;
+    if (g.hour >= 24) { g.hour = 0; g.day++; }
+    g.night = g.hour >= 20 || g.hour < 6;
+    tick();
+    if (g.hp <= 0) return;
+  }
+}
+
+const actions = {
+  forage() {
+    g.energy -= 15;
+    const found = ["food","water","wood",null][Math.floor(Math.random()*4)];
+    if (found) {
+      const n = 1 + Math.floor(Math.random()*2);
+      g.inv[found] += n;
+      const name = { food:"thức ăn", water:"nước", wood:"gỗ" }[found];
+      log(`Bạn tìm được ${n} ${name}.`, "good");
+    } else log("Không tìm được gì.");
+    advance(2);
+  },
+  eat() {
+    if (g.inv.food > 0) { g.inv.food--; g.hunger += 30; log("Bạn ăn một chút. Đỡ đói hơn.", "good"); }
+    else log("Hết thức ăn!", "bad");
+  },
+  drink() {
+    if (g.inv.water > 0) { g.inv.water--; g.thirst += 30; log("Bạn uống nước.", "good"); }
+    else log("Hết nước!", "bad");
+  },
+  rest() {
+    if (g.night) {
+      if (g.inv.wood > 0) { g.inv.wood--; log("🔥 Bạn đốt lửa và ngủ ấm.", "good"); }
+      else { g.hp -= 15; log("🥶 Không có lửa, bạn bị lạnh! -15 máu", "bad"); }
+    }
+    g.energy += 40;
+    advance(6);
+  },
+};
+
+function act(name) {
+  if (g.dead) return;
+  actions[name]();
+  clamp();
+  if (g.hp <= 0) {
+    g.dead = true;
+    document.getElementById("over-text").textContent = `Bạn đã sống sót ${g.day} ngày.`;
+    document.getElementById("over").style.display = "block";
+  }
+  render();
+}
+
+// ---- Giao diện ----
+function log(msg, cls="") {
+  const el = document.getElementById("log");
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.textContent = msg;
+  el.prepend(p);
+}
+
+function render() {
+  document.body.classList.toggle("night", g.night);
+  document.getElementById("clock").textContent =
+    `${g.night ? "🌙 Đêm" : "☀️ Ngày"} · Ngày ${g.day}, ${String(g.hour).padStart(2,"0")}:00`;
+
+  document.getElementById("stats").innerHTML = STATS.map(s => `
+    <div class="stat">
+      <span>${s.label}</span>
+      <div class="bar"><div class="fill" style="width:${g[s.key]}%;background:${s.color}"></div></div>
+      <span>${g[s.key]}</span>
+    </div>`).join("");
+
+  for (const k in g.inv) document.getElementById("inv-"+k).textContent = g.inv[k];
+  document.querySelectorAll("#actions button").forEach(b => b.disabled = g.dead);
+}
+
+document.getElementById("actions").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) act(b.dataset.a);
+});
+document.getElementById("restart").addEventListener("click", newGame);
+
+newGame();
+</script>
+</body>
+</html>

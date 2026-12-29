@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đảo sinh tồn 2D</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/terrain.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/interactions.js"></script>
+  <script defer src="js/enemies.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/sprites.js"></script>
+  <script defer src="js/camera.js"></script>
+  <script defer src="js/landscape.js"></script>
+  <script defer src="js/minimap.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div class="game">
+    <div id="hud"></div>
+    <div class="wrap">
+      <canvas id="c"></canvas>
+      <div id="over">
+        <h2>💀 Bạn đã chết</h2>
+        <div id="over-text"></div>
+        <button id="restart">Chơi lại (R)</button>
+      </div>
+    </div>
+    <div class="help">
+      <kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> đi · <kbd>Shift</kbd> chạy ·
+      <kbd>E</kbd> / <kbd>Space</kbd> uống nước, hái quả, chặt cây, thêm củi · <kbd>Q</kbd> ăn quả<br>
+      <kbd>M</kbd> ẩn/hiện bản đồ nhỏ · Chấm trắng là bạn, dấu cam là trại · Mã đảo <span id="seed"></span><br>
+      Ban đêm có sói. Đứng gần lửa để hồi năng lượng và xua sói. Nhớ thêm củi trước khi trời tối.
+    </div>
+  </div>
+</body>
+</html>
