@@ -3,6 +3,7 @@
 // Mỗi ván sở hữu toàn bộ trạng thái của nó, độc lập với Canvas và bàn phím.
 class Game {
   constructor(seed) {
+    this.paused = false;
     this.player = new Player();
     this.world = new World(seed);
     this.enemies = new Enemies();
@@ -32,6 +33,7 @@ class Game {
   }
 
   update(seconds, movement) {
+    if (this.paused) return;
     this.clock += seconds;
     if (this.message.remaining > 0) this.message.remaining -= seconds;
     if (this.player.drinkCooldown > 0) this.player.drinkCooldown -= seconds;

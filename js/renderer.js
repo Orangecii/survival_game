@@ -61,7 +61,8 @@ function createRenderer(canvas, game) {
       darkContext.fillStyle = g;
       darkContext.fillRect(x - r, y - r, r * 2, r * 2);
     };
-    light(player.x - camera.x, player.y - camera.y, 110);
+    const radius = player.inventory.held?.id === "torch" ? 220 : 110;
+    light(player.x - camera.x, player.y - camera.y, radius);
     if (world.fireLit)
       light(world.fireX - camera.x, world.fireY - camera.y, 190 + Math.sin(game.clock * 10) * 6);
     ctx.drawImage(darkLayer, 0, 0);
@@ -82,7 +83,7 @@ function createRenderer(canvas, game) {
             entities.push({ depth: depth + 24, draw: () => sprites.drawBush(x, y, tile) });
             break;
           case Tile.ROCK:
-            entities.push({ depth: depth + 24, draw: () => sprites.drawRock(x, y) });
+            entities.push({ depth: depth + 24, draw: () => sprites.drawRock(x, y, tile) });
             break;
           case Tile.FIRE:
             entities.push({

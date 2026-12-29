@@ -4,6 +4,26 @@ Mở trực tiếp [index.html](index.html) bằng trình duyệt hiện đại 
 
 Dùng **WASD** hoặc **phím mũi tên** để di chuyển, giữ **Shift** để chạy. Nhấn **E** hoặc **Space** để tương tác với mục tiêu đang được gợi ý, **Q** để ăn quả và **R** để chơi lại sau khi chết.
 
+## Túi đồ và chế tạo
+
+Nhấn **I** để mở túi hoặc **C** để xem công thức. Game tạm dừng khi mở bảng. Nhấn **Esc** để quay lại.
+
+- Túi có 18 ô. Chín ô đầu nằm trên thanh nhanh. Kéo thả trong túi để đổi chỗ hoặc gộp các chồng đồ cùng loại. Bạn cũng có thể chọn món rồi nhấn **1–9** để đưa vào ô tương ứng.
+- Khi đi trên đảo, nhấn **1–9** hoặc bấm vào thanh nhanh để cầm một món. Nhấn **E** cạnh cây, đá, bụi quả, nước hoặc lửa để tương tác. Nhấn **F** để dùng quả hoặc băng đang cầm. **Q** ăn quả từ bất kỳ ô nào.
+- Đốn hết cây cho 3 gỗ và 1 sợi cây. Hái bụi quả cho 2 quả và 1 thảo dược. Nhặt đá bằng tay cho 2 đá. Có một tảng đá cách trại một ô về bên phải và hai ô về phía dưới.
+- Với mỗi nguyên liệu, số trước dấu gạch chéo là lượng đang có, số sau là lượng cần dùng. Nếu thiếu chỗ, đồ trong túi và tài nguyên ngoài đảo được giữ nguyên. Nút **Bỏ 1** xóa một vật phẩm khỏi túi.
+
+| Công thức | Nguyên liệu | Công dụng |
+| --- | --- | --- |
+| Rìu đá | 2 gỗ, 2 đá | Đốn hết cây trong một nhát |
+| Cuốc đá | 3 gỗ, 2 đá | Khai thác 4 đá và 1 than mỗi lần |
+| Đuốc | 1 gỗ, 1 than | Tăng gấp đôi bán kính chiếu sáng khi cầm |
+| Băng cứu thương | 3 thảo dược | Hồi tối đa 30 máu |
+| Dây thừng | 2 sợi cây | Dùng để nâng cấp túi |
+| Túi mở rộng | 2 dây thừng, 2 gỗ | Tăng lên 24 ô, một lần mỗi ván |
+
+Rìu và cuốc có độ bền 12 lần sử dụng. Chỉ lần thu hoạch thành công bằng đúng dụng cụ mới tiêu hao độ bền. Khi chơi lại, bạn bắt đầu với túi cơ bản và một quả mọng.
+
 ## Khám phá đảo
 
 Mỗi ván mới tạo một đảo **128 × 128 ô**. Camera bám theo nhân vật trong khung nhìn 800 × 576 px và dừng ở biên bản đồ. Trại nằm gần tâm đảo. Đi về phía trái từ điểm xuất phát để tìm hồ nước.
@@ -26,7 +46,12 @@ Nhấn **M** để ẩn hoặc hiện bản đồ nhỏ. Chấm trắng đánh d
 | [js/camera.js](js/camera.js) | Bám theo nhân vật, giới hạn biên và xác định các ô cần vẽ |
 | [js/landscape.js](js/landscape.js) | Vẽ nền tĩnh với màu cỏ, bờ cát và độ sâu của nước |
 | [js/minimap.js](js/minimap.js) | Vẽ bản đồ nhỏ, khung nhìn và các dấu vị trí |
-| [js/player.js](js/player.js) | Di chuyển, túi đồ và các chỉ số sinh tồn |
+| [js/player.js](js/player.js) | Di chuyển và các chỉ số sinh tồn |
+| [js/inventory.js](js/inventory.js) | Định nghĩa vật phẩm, xếp chồng, chuyển ô và độ bền |
+| [js/crafting.js](js/crafting.js) | Công thức, kiểm tra nguyên liệu và nâng cấp túi |
+| [js/inventory-ui.js](js/inventory-ui.js) | Thanh nhanh, cửa sổ túi và chế tạo |
+| [js/item-icons.js](js/item-icons.js) | Biểu tượng SVG cho vật phẩm |
+| [css/inventory.css](css/inventory.css) | Bố cục thanh nhanh và cửa sổ túi |
 | [js/interactions.js](js/interactions.js) | Chọn mục tiêu, uống nước, hái và ăn quả, chặt cây, thêm củi |
 | [js/enemies.js](js/enemies.js) | Sói xuất hiện, truy đuổi, tránh lửa và tấn công |
 | [js/input.js](js/input.js) | Ánh xạ bàn phím sang di chuyển và hành động |

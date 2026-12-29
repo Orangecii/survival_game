@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đảo sinh tồn 2D</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/inventory.css">
   <script defer src="js/config.js"></script>
   <script defer src="js/terrain.js"></script>
   <script defer src="js/world.js"></script>
+  <script defer src="js/inventory.js"></script>
+  <script defer src="js/crafting.js"></script>
   <script defer src="js/player.js"></script>
   <script defer src="js/interactions.js"></script>
   <script defer src="js/enemies.js"></script>
@@ -18,6 +21,8 @@
   <script defer src="js/minimap.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/ui.js"></script>
+  <script defer src="js/item-icons.js"></script>
+  <script defer src="js/inventory-ui.js"></script>
   <script defer src="js/input.js"></script>
   <script defer src="js/main.js"></script>
 </head>
@@ -32,9 +37,34 @@
         <button id="restart">Chơi lại (R)</button>
       </div>
     </div>
+    <div id="equipment">
+      <div id="hotbar" class="slots" role="group" aria-label="Thanh phím nhanh"></div>
+      <button id="open-bag">Túi đồ <kbd>I</kbd></button>
+      <button id="open-craft">Chế tạo <kbd>C</kbd></button>
+    </div>
+    <dialog id="pack" aria-label="Túi đồ và chế tạo">
+      <header>
+        <h2>Túi đồ</h2><span id="capacity"></span>
+        <span class="paused">Đã tạm dừng</span>
+        <button id="close-bag" aria-label="Đóng túi" autofocus>✕</button>
+      </header>
+      <div class="pack-columns">
+        <section aria-label="Đồ mang theo">
+          <div id="bag-slots" class="slots"></div>
+          <p class="tip">Kéo thả để đổi ô. Chọn vật phẩm rồi nhấn <kbd>1–9</kbd> để đặt lên thanh nhanh.</p>
+          <div id="details"></div>
+          <div id="pack-note" role="status"></div>
+        </section>
+        <section id="craft-panel" aria-label="Chế tạo">
+          <h3 tabindex="-1">Chế tạo <span id="craft-count"></span></h3>
+          <div id="recipes"></div>
+        </section>
+      </div>
+    </dialog>
     <div class="help">
+      <kbd>1–9</kbd> chọn ô · <kbd>F</kbd> dùng vật phẩm · <kbd>I</kbd> túi đồ · <kbd>C</kbd> chế tạo · <kbd>Esc</kbd> đóng<br>
       <kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> đi · <kbd>Shift</kbd> chạy ·
-      <kbd>E</kbd> / <kbd>Space</kbd> uống nước, hái quả, chặt cây, thêm củi · <kbd>Q</kbd> ăn quả<br>
+      <kbd>E</kbd> / <kbd>Space</kbd> thu thập, uống nước, thêm củi · <kbd>Q</kbd> ăn quả<br>
       <kbd>M</kbd> ẩn/hiện bản đồ nhỏ · Chấm trắng là bạn, dấu cam là trại · Mã đảo <span id="seed"></span><br>
       Ban đêm có sói. Đứng gần lửa để hồi năng lượng và xua sói. Nhớ thêm củi trước khi trời tối.
     </div>

@@ -44,6 +44,13 @@ class World {
     if (!this.blocked(entity.x, entity.y + dy, half)) entity.y += dy;
   }
 
+  deplete(tile, seconds) {
+    tile.active = false;
+    tile.hits = 0;
+    tile.regrowTime = seconds;
+    this.changingTiles.add(tile);
+  }
+
   update(seconds, hours) {
     this.fuel = Math.max(0, this.fuel - hours);
     // Tài nguyên ngoài màn hình vẫn mọc lại mà không phải duyệt cả đảo.

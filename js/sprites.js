@@ -72,10 +72,15 @@ function createSprites(ctx) {
       }
     }
   }
-  function drawRock(x, y) {
+  function drawRock(x, y, tile) {
     const cx = tileCenter(x),
       cy = y * Config.tileSize + 20;
     ellipse(cx, cy + 8, 13, 4, "#0003");
+    if (!tile.active) {
+      ellipse(cx - 5, cy + 6, 4, 3, "#666d78");
+      ellipse(cx + 3, cy + 5, 5, 4, "#8993a0");
+      return;
+    }
     ellipse(cx, cy, 13, 10, "#7b8089");
     ellipse(cx - 3, cy - 3, 8, 5, "#9aa0aa");
   }
@@ -125,6 +130,23 @@ function createSprites(ctx) {
     ctx.fillStyle = "#f2c9a0";
     ctx.fillRect(x - 10, y - 6 - stride * 0.5, 3, 9);
     ctx.fillRect(x + 7, y - 6 + stride * 0.5, 3, 9);
+    const held = player.inventory.held?.id;
+    if (held === "axe" || held === "pick" || held === "torch") {
+      ctx.save();
+      ctx.translate(x + 9, y + stride * 0.5);
+      ctx.rotate(0.28);
+      ctx.fillStyle = "#784828";
+      ctx.fillRect(-1, -13, 3, 17);
+      if (held === "torch") {
+        ellipse(0, -15, 4, 6, "#ff7919");
+        ellipse(0, -14, 2, 4, "#ffe378");
+      } else {
+        ctx.fillStyle = "#cbd4dc";
+        if (held === "axe") ctx.fillRect(0, -15, 7, 7);
+        else ctx.fillRect(-6, -15, 14, 3);
+      }
+      ctx.restore();
+    }
     ctx.fillStyle = "#2f7ad0";
     ctx.beginPath();
     ctx.roundRect(x - 7, y - 9, 14, 14, 3);

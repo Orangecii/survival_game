@@ -12,8 +12,7 @@ class Player {
     this.hunger = Config.maxStat;
     this.thirst = Config.maxStat;
     this.energy = Config.maxStat;
-    this.food = 1;
-    this.wood = 0;
+    this.inventory = new Inventory();
     this.drinkCooldown = 0;
   }
 

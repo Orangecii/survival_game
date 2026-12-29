@@ -21,7 +21,8 @@ function createUI(onRestart) {
       <div class="bar"><div class="fill" id="f-${key}" style="background:${color}"></div></div>
     </div>`,
       )
-      .join("") + '<div id="side"><span id="time"></span><br><span id="items"></span></div>';
+      .join("") +
+    '<div id="side"><span id="time"></span><br><span id="resources"></span> &nbsp; <span id="items"></span></div>';
 
   const bars = stats.map(({ key }) => ({
     key,
@@ -41,7 +42,7 @@ function createUI(onRestart) {
 
     const fuel = world.fireLit ? Math.ceil(world.fuel) + "h" : "tắt";
     time.textContent = `${game.isNight ? "🌙" : "☀️"} Ngày ${game.day}, ${pad(hour)}:${pad((hour % 1) * 60)}`;
-    items.textContent = `🍓 ${player.food} \u00a0 🪵 ${player.wood} \u00a0 🔥 ${fuel}`;
+    items.textContent = `🔥 ${fuel}`;
 
     if (game.dead) result.textContent = `Bạn đã sống sót ${game.day} ngày.`;
     overlay.style.display = game.dead ? "flex" : "none";

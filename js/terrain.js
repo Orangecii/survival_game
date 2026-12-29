@@ -100,6 +100,7 @@ function generateIsland(seed) {
   tiles[fire.y][fire.x].type = Tile.FIRE;
 
   // Chừa đường tới lửa, hồ và hai tài nguyên ở hai phía của khoảng trống.
+  tiles[spawn.y + 2][spawn.x + 4].type = Tile.ROCK;
   const side = random() < 0.5 ? 1 : -1;
   tiles[spawn.y + side * 4][spawn.x + Math.floor(random() * 4) - 1].type = Tile.TREE;
   tiles[spawn.y - side * 4][spawn.x + Math.floor(random() * 4) - 1].type = Tile.BUSH;

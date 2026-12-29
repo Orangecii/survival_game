@@ -6,10 +6,15 @@
   let showMap = true;
   const canvas = document.getElementById("c");
   const updateUI = createUI(restart);
+  const inventoryUI = createInventoryUI();
   const readMovement = bindKeyboard({
     onInteract: () => Interactions.interact(game),
     onEat: () => Interactions.eat(game),
     onRestart: restart,
+    isPaused: () => game.paused,
+    onToggleBag: inventoryUI.toggle,
+    onSelect: inventoryUI.select,
+    onUse: () => Interactions.use(game, game.player.inventory.selected),
     onToggleMap: () => {
       showMap = !showMap;
     },
@@ -22,6 +27,7 @@
     document.getElementById("seed").textContent = game.world.seed;
     draw = createRenderer(canvas, game);
     updateUI(game);
+    inventoryUI.update(game);
   }
 
   function restart() {
@@ -33,8 +39,11 @@
     const seconds = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     game.update(seconds, readMovement());
-    draw(seconds, showMap);
-    updateUI(game);
+    if (!game.paused) {
+      draw(seconds, showMap);
+      updateUI(game);
+    }
+    inventoryUI.update(game);
     requestAnimationFrame(loop);
   }
 
