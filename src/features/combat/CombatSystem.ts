@@ -6,7 +6,7 @@ import { Items, type ItemAmounts } from "../../data/items";
 import { Weapons, type WeaponId } from "../../data/weapons";
 import type { Point } from "../../utils/math";
 import type { Animal } from "../enemies/Animal";
-import { equippedWeapon, nearestTarget, meleeTarget } from "./WeaponSystem";
+import { equippedWeapon, nearestTarget, meleeTargets } from "./WeaponSystem";
 
 interface Swing extends Point {
   id: WeaponId;
@@ -76,19 +76,20 @@ export class CombatSystem {
     if (id === "bow") {
       this.arrows.push({ x: player.x, y: player.y, dx: dir.x, dy: dir.y, range: weapon.reach });
     } else {
-      const hit = meleeTarget(game, dir, weapon.reach);
-      if (!hit) return;
-      this.damage(game, hit, weapon.damage, dir.x, dir.y);
+      const hits = meleeTargets(game, dir, weapon.reach, id === "sword");
+      if (!hits.length) return;
+      for (const victim of hits) this.damage(game, victim, weapon.damage, dir.x, dir.y);
     }
     if (id !== "fist" && bag.wearTool()) game.say(Items[id].name + " đã hỏng.", "#ffbf78");
   }
 
   damage(game: Game, animal: Animal, amount: number, dx: number, dy: number) {
+    if (animal.hp <= 0) return;
     animal.hp = Math.max(0, animal.hp - amount);
     animal.alert = 6;
     animal.hit = 0.16;
     animal.repath = 0;
-    animal.warning = 0;
+    if (animal.kind !== "guardian") animal.warning = 0;
     this.popups.push({
       x: animal.x,
       y: animal.y,
@@ -96,9 +97,11 @@ export class CombatSystem {
       time: CombatConfig.popupDuration,
     });
     if (animal.hp > 0) {
-      game.world.move(animal, dx * 13, dy * 13, animal.half);
+      if (animal.kind !== "guardian") game.world.move(animal, dx * 13, dy * 13, animal.half);
       return;
     }
+    if (++game.progress.kills >= 5) game.progress.award(game, "hunter");
+    if (animal.kind === "guardian") game.progress.mark(game, "guardian");
     this.drops.push({ x: animal.x, y: animal.y, loot: animal.loot });
     game.say("Hạ " + animal.name.toLowerCase() + " · Đến gần và nhấn E để nhặt đồ.", "#ffdc93");
   }

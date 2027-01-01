@@ -9,6 +9,41 @@ type ItemDefinition = {
 } & ({ stat: "hp" | "hunger"; gain: number } | { stat?: never; gain?: never });
 
 const catalog = {
+  corn: {
+    name: "Bắp ngô",
+    stack: 20,
+    info: "Ăn để hồi 36 điểm no hoặc cho gà ăn tại chuồng.",
+    stat: "hunger",
+    gain: 36,
+  },
+  egg: {
+    name: "Trứng gà",
+    stack: 10,
+    info: "Thu từ chuồng gà. Nhấn F để ăn, hồi 42 điểm no.",
+    stat: "hunger",
+    gain: 42,
+  },
+  iron: {
+    name: "Quặng sắt",
+    stack: 20,
+    info: "Dùng cuốc đá ở vỉa quặng đỏ trong hang. Dùng để rèn kiếm và chế đèn hiệu.",
+  },
+  crystal: {
+    name: "Tinh thể",
+    stack: 20,
+    info: "Đào trong hang hoặc hạ Hộ vệ đá. Dùng để chế đèn hiệu cứu hộ.",
+  },
+  sword: {
+    name: "Kiếm sắt",
+    stack: 1,
+    durability: 48,
+    info: "Chém tất cả mục tiêu trong hình quạt phía trước, gây 38 sát thương mỗi mục tiêu.",
+  },
+  beacon: {
+    name: "Đèn hiệu",
+    stack: 1,
+    info: "Cầm đèn và nhấn E bên lửa trại ban đầu khi lửa đang cháy và đã hoàn thành các nhiệm vụ.",
+  },
   food: {
     name: "Quả mọng",
     stack: 10,

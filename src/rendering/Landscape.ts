@@ -1,4 +1,5 @@
 import { Config } from "../config/game.config";
+import { biomeAt } from "../features/environment/Environment";
 import { mix } from "../utils/math";
 import { mulberry } from "../utils/random";
 import { Tile } from "../world/Tile";
@@ -24,6 +25,27 @@ export function createLandscape(world: World) {
     }),
   );
 
+  if (world.cave) {
+    world.tiles.forEach((row, y) =>
+      row.forEach((t, x) => {
+        const wall = t.type === Tile.CLIFF,
+          px = x * samples,
+          py = y * samples;
+        ctx.fillStyle = wall ? "#142132" : t.shade > 0.5 ? "#405367" : "#3b4e61";
+        ctx.fillRect(px, py, samples, samples);
+        if (wall && world.tiles[y + 1]?.[x]?.type !== Tile.CLIFF) {
+          ctx.fillStyle = "#29354b";
+          ctx.fillRect(px, py + 2, 8, 5);
+          ctx.fillStyle = "#526782";
+          ctx.fillRect(px + 1, py + 1, 7, 2);
+        }
+        ctx.fillStyle = wall ? "#283348" : "#303e55";
+        ctx.fillRect(px + 1 + Math.floor(t.shade * 5), py + 4, 2, 1);
+      }),
+    );
+    return canvas;
+  }
+  const zones = world.tiles.map((row, y) => row.map((_, x) => biomeAt(x, y)));
   const water = [
     [28, 118, 166],
     [34, 151, 184],
@@ -68,6 +90,12 @@ export function createLandscape(world: World) {
         const south = mix(world.tiles[below][x].shade, world.tiles[below][right].shade, u - x);
         const shade = mix(north, south, v - y);
         color = grass[Math.floor(shade * grass.length)];
+      }
+      if (level >= 1.9) {
+        const zone = zones[y][x];
+        if (zone === "pine") color = [color[0] - 32, color[1] - 22, color[2] + 26];
+        if (zone === "dry") color = [color[0] + 62, color[1] - 16, color[2] - 8];
+        if (zone === "grove") color = [color[0] - 22, color[1] + 5, color[2] + 8];
       }
       const grain = (random() - 0.5) * 7;
       image.data[i++] = color[0] + grain;

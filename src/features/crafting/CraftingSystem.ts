@@ -30,6 +30,9 @@ export const Crafting = {
     if (game.dead || !isRecipe(id) || this.blockedReason(bag, id)) return false;
     const recipe = Recipes[id];
     if ("extraSlots" in recipe) return bag.exchange(recipe.cost, {}, recipe.extraSlots);
-    return bag.exchange(recipe.cost, recipe.output);
+    if (!bag.exchange(recipe.cost, recipe.output)) return false;
+    if (id === "pick") game.progress.mark(game, "pick");
+    if (id === "sword") game.progress.award(game, "smith");
+    return true;
   },
 };

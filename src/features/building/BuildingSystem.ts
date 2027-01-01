@@ -49,6 +49,7 @@ export class BuildingSystem {
     const { world, player } = game;
     const mode = this.mode;
     if (!mode || game.dead || game.paused) return "Không thể xây lúc này";
+    if (world.cave) return "Chỉ xây được trên mặt đảo";
     const tile = world.tiles[y]?.[x];
     if (!tile || !Number.isInteger(x) || !Number.isInteger(y)) return "Ngoài đảo";
     if (
@@ -60,6 +61,8 @@ export class BuildingSystem {
     if (mode === "remove") {
       if (!existing)
         return tile.type === Tile.FIRE ? "Giữ lại trại ban đầu" : "Chọn công trình để tháo";
+      if ((existing.kind === "plot" || existing.kind === "coop") && existing.stage !== "empty")
+        return "Hãy thu hoạch trước khi tháo";
       if (existing.kind === "chest" && existing.storage.slots.some(Boolean))
         return "Hãy lấy hết đồ trong rương";
       if (!world.canReach(player, x, y)) return "Có vật cản";
@@ -96,6 +99,7 @@ export class BuildingSystem {
     } else {
       if (!player.inventory.exchange(Buildings[mode].cost, {})) return false;
       world.addStructure(createStructure(mode, x, y));
+      game.progress.award(game, "builder");
       game.say(
         mode === "fire"
           ? "Đã dựng bếp. Thoát xây rồi nhấn E để thêm gỗ."

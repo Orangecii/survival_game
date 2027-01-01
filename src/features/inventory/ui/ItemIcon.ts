@@ -2,6 +2,12 @@ import type { ItemId } from "../../../data/items";
 
 // Hình vật phẩm dùng chung trong thanh phím nhanh, túi và công thức.
 const ItemArt: Record<ItemId | "pack", string> = {
+  corn: `<path fill="#ffc144" d="M9 24Q10 0 26 3Q33 15 14 28Z"/><path stroke="#bd7729" d="m15 11 9 7m-12-2 8 7m5-17L13 23"/><path fill="#63ad51" d="M5 29Q2 19 6 11L12 23 29 17Q21 30 5 29Z"/>`,
+  egg: `<path fill="#ffdfa7" d="M16 2C7 2-3 29 16 29S24 2 16 2Z"/><path fill="none" stroke="#fff8de" stroke-width="3" d="M10 17Q10 13 14 9"/>`,
+  iron: `<path fill="#7a5860" d="m2 17 7-11 14-2 7 16-9 7H8Z"/><path fill="#ff8e55" d="m8 13 7-7 6 3-6 8Zm9 8 6-7 4 5-5 5Z"/>`,
+  crystal: `<path fill="#439eb9" d="M14 30 5 11 17 1 27 10 21 26Z"/><path fill="#98fff1" d="M14 30 12 11 17 1 20 12Z"/><path fill="none" stroke="#ecffff" d="m6 10 6 1 8 1 6-3"/>`,
+  sword: `<path fill="#cde6ed" d="M8 20 22 4 30 2 28 10 12 24Z"/><path stroke="#789aac" d="m11 22 15-16"/><path stroke="#955331" stroke-width="5" d="m4 28 7-7"/><path stroke="#ffbd59" stroke-width="4" d="m6 16 11 11"/>`,
+  beacon: `<path fill="#ac5b31" d="M6 29 12 9H20L26 29Z"/><path fill="#84fff2" d="M16 1 24 8 16 16 8 8Z"/><path stroke="#ffe493" stroke-width="3" d="M2 6 5 9M30 6 27 9M10 20H22M8 25H24"/>`,
   spear: `<path stroke-width="5" d="M4 28L24 8"/><path stroke="#da914e" stroke-width="2.8" d="M4 28L24 8"/>
     <path fill="#b3cee0" d="M17 9L30 2L23 15L18 14Z"/><path stroke="#ffe596" d="M15 13L20 18M13 15L18 20"/>`,
   bow: `<path fill="none" stroke="#e9dda4" d="M5 3L28 26"/><path fill="none" stroke-width="5" d="M5 3Q-1 33 28 26"/><path fill="none" stroke-width="3" stroke="#d78947" d="M5 3Q-1 33 28 26"/><path stroke="#fff3c0" stroke-width="3" d="M7 19L12 24"/>`,

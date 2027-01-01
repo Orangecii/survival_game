@@ -26,17 +26,23 @@ export function nearestTarget({ player, world, enemies }: Game, reach: number) {
   return target;
 }
 
-export function meleeTarget({ player, world, enemies }: Game, dir: Point, reach: number) {
-  let hit = null;
-  let best = reach;
-  for (const a of enemies.animals) {
-    const dx = a.x - player.x,
-      dy = a.y - player.y;
-    const d = Math.hypot(dx, dy);
-    if (a.hp <= 0 || d > best || dx * dir.x + dy * dir.y < d * 0.45 || !world.clearPath(player, a))
-      continue;
-    best = d;
-    hit = a;
-  }
-  return hit;
+function targetsInArc(game: Game, dir: Point, reach: number) {
+  return game.enemies.animals.filter((a) => {
+    const dx = a.x - game.player.x,
+      dy = a.y - game.player.y,
+      d = Math.hypot(dx, dy);
+    return (
+      a.hp > 0 &&
+      d <= reach &&
+      dx * dir.x + dy * dir.y >= d * 0.45 &&
+      game.world.clearPath(game.player, a)
+    );
+  });
+}
+
+export function meleeTargets(game: Game, dir: Point, reach: number, cleave: boolean) {
+  const hits = targetsInArc(game, dir, reach);
+  if (cleave || hits.length < 2) return hits;
+  const distance = (a: Animal) => Math.hypot(a.x - game.player.x, a.y - game.player.y);
+  return [hits.reduce((best, next) => (distance(next) <= distance(best) ? next : best))];
 }

@@ -1,0 +1,261 @@
+body:has(#menu[open]) {
+  overflow: hidden;
+}
+#open-menu {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+  border: 1px solid #ffffff28;
+  background: #101e2cdd;
+  color: #f6eedf;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 12px system-ui;
+  padding: 7px 10px;
+  z-index: 1;
+}
+#open-menu:hover {
+  background: #304d60;
+}
+#menu {
+  --gold: #ffcf86;
+  color: #eff6fa;
+  width: min(536px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+  background: #102230;
+  border: 1px solid #577382;
+  border-radius: 22px;
+  padding: 0;
+  box-shadow: 0 24px 80px #020c17aa;
+  scrollbar-width: thin;
+}
+#menu::backdrop {
+  background: #031019ba;
+  backdrop-filter: blur(6px);
+}
+#menu[data-page="home"]::backdrop {
+  background: radial-gradient(ellipse at 56% 28%, #203e50, #08131e 80%);
+}
+#menu[data-page="home"] {
+  width: min(960px, 95vw);
+  background: #0b2132 url("./island.svg") center/cover no-repeat;
+}
+.menu-inner {
+  padding: clamp(18px, 4vw, 34px);
+}
+#menu[data-page="home"] .menu-inner {
+  min-height: min(580px, 61vw, 92dvh);
+  padding: clamp(26px, 5vw, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffdb9d;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+#menu h1 {
+  font-size: clamp(26px, 3vw, 33px);
+  margin: 12px 0 20px;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #fff3d7;
+}
+#menu[data-page="home"] h1 {
+  font-size: clamp(46px, 7vw, 76px);
+  font-weight: 900;
+  line-height: 1;
+  margin: 18px 0 32px;
+  text-shadow:
+    0 4px 0 #0d2334,
+    0 8px 30px #0b2236;
+  letter-spacing: -0.045em;
+}
+#menu h1 span {
+  display: block;
+  color: #ffca78;
+}
+#menu[data-page="home"] .menu-stack {
+  max-width: min(34vw, 294px);
+}
+.menu-stack {
+  display: grid;
+  gap: 10px;
+}
+#menu button {
+  background: #1d3647;
+  border: 1px solid #3c5566;
+  border-radius: 11px;
+  text-align: left;
+  padding: 12px 18px;
+  color: #f8f5ed;
+  font: 650 15px system-ui;
+  cursor: pointer;
+}
+#menu .menu-stack button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 47px;
+  flex-wrap: wrap;
+}
+#menu .menu-stack button:after {
+  content: "›";
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.75;
+}
+#menu button.primary {
+  background: var(--gold);
+  border-color: #ffdb97;
+  color: #172634;
+  box-shadow: inset 0 -3px #91431735;
+}
+#menu button:hover {
+  filter: brightness(1.13);
+  border-color: #ffcf86;
+}
+#menu :focus-visible,
+#open-menu:focus-visible {
+  outline: 2px solid #90ddff;
+  outline-offset: 3px;
+}
+#menu small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.8;
+  line-height: 1.6;
+}
+#menu #play-continue {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 4px;
+}
+#play-continue small {
+  grid-area: 2/1;
+}
+#play-continue::after {
+  grid-area: 1/2/3;
+}
+#menu p {
+  line-height: 1.6;
+  color: #bfd0dd;
+  margin-bottom: 20px;
+}
+#menu-note:not(:empty) {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #ffda9e;
+}
+.setting,
+.save-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff1a;
+  padding: 13px 0;
+  font-size: 14px;
+}
+.setting {
+  cursor: pointer;
+  font-weight: 650;
+}
+.setting input {
+  accent-color: var(--gold);
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.save-row b {
+  color: var(--gold);
+}
+.save-row small {
+  color: #b4cbda;
+}
+.menu-actions,
+.slot-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#menu .menu-actions button,
+#menu .slot-actions button,
+#menu #back {
+  font-size: 14px;
+  padding: 9px 12px;
+  text-align: center;
+}
+.menu-actions,
+#menu #back {
+  margin-top: 16px;
+}
+#menu .menu-actions #back {
+  margin-top: 0;
+  margin-right: auto;
+}
+#menu[data-page="victory"] .menu-inner {
+  background:
+    linear-gradient(transparent 60px, #102230 180px),
+    url("./island.svg") right 45% top 24% / cover;
+  padding-top: 140px;
+}
+#menu[data-page="saves"] .menu-brand,
+#menu[data-page="victory"] .menu-brand {
+  display: none;
+}
+@media (max-width: 750px) {
+  #menu[data-page="home"] {
+    background-position: 65% center;
+  }
+  #menu[data-page="home"] .menu-inner {
+    background: linear-gradient(90deg, #071c2de0, transparent);
+  }
+  #menu[data-page="home"] .menu-stack {
+    max-width: min(255px, 46vw);
+  }
+}
+@media (max-width: 540px) {
+  #menu[data-page="home"] {
+    background-size: auto 335px;
+    background-position: 80% top;
+  }
+  #menu[data-page="home"] .menu-inner {
+    padding: 24px;
+    display: block;
+    background: linear-gradient(#071c2d44 120px, #0b213200 200px, #0b2132 321px);
+  }
+  #menu[data-page="home"] h1 {
+    margin-bottom: 123px;
+  }
+  #menu[data-page="home"] .menu-stack {
+    max-width: none;
+  }
+  .save-row {
+    flex-wrap: wrap;
+    padding: 9px 0;
+  }
+  #open-menu {
+    top: 5px;
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  #menu .menu-actions button,
+  #menu .slot-actions button,
+  #menu #back {
+    font-size: 13px;
+    padding: 8px;
+  }
+}

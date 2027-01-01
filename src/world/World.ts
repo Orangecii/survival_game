@@ -2,6 +2,8 @@ import { WorldConfig as Config } from "../config/world.config";
 import type { Fire, Structure } from "../features/building/Structure";
 import type { Point } from "../utils/math";
 import { Tile, tileCenter, type TileState } from "./Tile";
+import { generateCavern } from "./Cavern";
+import { grow } from "../features/farming/Farming";
 import { generateIsland } from "./TerrainGenerator";
 
 export class World {
@@ -16,9 +18,19 @@ export class World {
   readonly tiles: TileState[][];
   readonly changingTiles = new Set<TileState>();
 
-  constructor(seed = Math.floor(Math.random() * 0x100000000)) {
+  readonly portal: Point;
+  constructor(
+    seed = Math.floor(Math.random() * 0x100000000),
+    readonly cave = false,
+  ) {
     this.seed = seed >>> 0;
-    this.tiles = generateIsland(this.seed);
+    this.tiles = cave ? generateCavern(this.seed) : generateIsland(this.seed);
+    if (cave) {
+      this.fires.clear();
+      this.fuel = 0;
+    }
+    const y = this.tiles.findIndex((row) => row.some((t) => t.type === Tile.PORTAL));
+    this.portal = { x: this.tiles[y].findIndex((t) => t.type === Tile.PORTAL), y };
   }
 
   get fireX() {
@@ -151,12 +163,22 @@ export class World {
     this.changingTiles.add(tile);
   }
 
-  update(seconds: number, hours: number) {
+  update(seconds: number, hours: number, rain = false, occupant?: Point) {
+    for (const structure of this.structures.values()) {
+      if (structure.kind === "plot" || structure.kind === "coop") grow(structure, hours, rain);
+    }
     for (const fire of this.fires) fire.fuel = Math.max(0, fire.fuel - hours);
     // Tài nguyên ngoài màn hình vẫn mọc lại mà không phải duyệt cả đảo.
     for (const tile of this.changingTiles) {
       tile.shake = Math.max(0, tile.shake - seconds);
       tile.regrowTime = Math.max(0, tile.regrowTime - seconds);
+      if (!tile.active && tile.regrowTime === 0 && tile.type === Tile.TREE && occupant) {
+        // Tránh cây mọc đè lên người chơi hoặc chặn điểm quay về từ hang.
+        const x = Math.floor(occupant.x / Config.tileSize),
+          y = Math.floor(occupant.y / Config.tileSize);
+        for (let row = y - 1; row <= y + 1; row++)
+          if (this.tiles[row]?.slice(x - 1, x + 2).includes(tile)) tile.regrowTime = 1;
+      }
       if (tile.regrowTime === 0) tile.active = true;
       if (tile.active && !tile.shake) this.changingTiles.delete(tile);
     }

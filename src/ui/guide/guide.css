@@ -160,7 +160,7 @@
   justify-content: flex-start;
   background: transparent;
   border-color: transparent;
-  min-height: 36px;
+  min-height: 33px;
   padding: 0 13px;
   gap: 12px;
   white-space: nowrap;
@@ -215,7 +215,7 @@
 }
 .guide-controls {
   display: grid;
-  grid-template-rows: repeat(8, minmax(34px, auto));
+  grid-template-rows: repeat(9, minmax(34px, auto));
   grid-auto-flow: column;
   grid-template-columns: 1fr 1fr;
   column-gap: 26px;
@@ -590,7 +590,7 @@
     0 0 0 2px #132334,
     0 0 7px #6be0b8;
 }
-.guide-map li:last-child i {
+.guide-map li:nth-child(4) i {
   border-radius: 1px;
   background: #ffda7f;
 }
@@ -695,4 +695,30 @@
     height: 30px;
     width: 30px;
   }
+}
+.guide-map li:last-child i {
+  background: #57f5e2;
+  transform: rotate(45deg);
+}
+#guide .quest-done h4,
+.unlocked {
+  color: var(--mint);
+}
+#guide-page-journey .guide-notes {
+  margin-bottom: 18px;
+}
+.badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  font-size: 13px;
+  color: var(--soft);
+  gap: 6px;
+}
+.badge-list span {
+  padding: 10px;
+  border-radius: 8px;
+  background: #111f2e;
+}
+#guide .field-items button {
+  min-height: 47px;
 }

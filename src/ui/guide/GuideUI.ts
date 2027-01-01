@@ -6,6 +6,7 @@ import { renderPage } from "./GuidePages";
 import "./guide.css";
 
 const tabIcons: Record<ChapterId, string> = {
+  journey: "M5 22V3m0 1c6-5 8 5 15 0v10c-7 5-9-5-15 0",
   items: "m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M8 5l9 5",
   building: "M2 20 12 4l10 16H2Zm5 0 5-9 5 9M9 2l3 2 3-2",
   tips: "M9 18h6m-5 3h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7Z",
@@ -86,7 +87,7 @@ export function createGuideUI(getGame: () => Game, drawMap: (surface: HTMLCanvas
     });
     const { tab, page } = tabs[current];
     const chapter = chapters[current];
-    if (chapter.id === "items" || chapter.id === "animals") {
+    if (chapter.id === "items" || chapter.id === "animals" || chapter.id === "journey") {
       unread.delete(chapter.id);
       tab.classList.remove("has-discovery");
       opener.classList.toggle("has-discovery", unread.size > 0);
@@ -157,5 +158,9 @@ export function createGuideUI(getGame: () => Game, drawMap: (surface: HTMLCanvas
     toggle();
   });
   bindSeedCopy();
-  return { toggle, isOpen: () => panel.open };
+  function journey() {
+    current = chapters.findIndex((c) => c.id === "journey");
+    toggle();
+  }
+  return { toggle, journey, isOpen: () => panel.open };
 }

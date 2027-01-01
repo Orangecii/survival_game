@@ -11,6 +11,13 @@ function keyboard() {
   let guide = false;
   let bag = false;
   let building = false;
+  let menu = false;
+  const escape = vi.fn(() => {
+    menu = !menu;
+  });
+  const journey = vi.fn(() => {
+    guide = true;
+  });
   const onSelectBuild = vi.fn();
   const toggleGuide = vi.fn(() => {
     guide = !guide;
@@ -25,7 +32,10 @@ function keyboard() {
       building = !building;
     },
     onSelectBuild,
-    isPaused: () => guide || bag,
+    isPaused: () => guide || bag || menu,
+    isMenuOpen: () => menu,
+    onEscape: escape,
+    onJourney: journey,
     isGuideOpen: () => guide,
     onToggleGuide: toggleGuide,
     onToggleBag: toggleBag,
@@ -43,7 +53,7 @@ function keyboard() {
     target.dispatchEvent(Object.assign(event, { key, repeat }));
     return event.defaultPrevented;
   }
-  return { press, movement, action, toggleBag, toggleGuide, onSelectBuild };
+  return { press, movement, action, toggleBag, toggleGuide, onSelectBuild, escape, journey };
 }
 
 test("Mở sổ xóa hướng chạy, phím đọc sổ không điều khiển nhân vật", () => {
@@ -102,4 +112,28 @@ test("Xây dựng dùng riêng phím số và X, Esc đóng sổ trước khi th
   press("Escape");
   press("1");
   expect(action).toHaveBeenCalledWith(0);
+});
+
+test("Esc chỉ mở menu ngoài bảng đang dùng, các phím hành động bị chặn khi tạm dừng", () => {
+  const { press, action, movement, toggleGuide, toggleBag, escape, journey } = keyboard();
+  press("d");
+  press("Escape");
+  expect(movement()).toEqual({ x: 0, y: 0, sprint: false });
+  for (const key of ["n", "i", "h", "e", "r", "k", "b", "1", "m", "w"]) press(key);
+  expect(action).not.toHaveBeenCalled();
+  expect(toggleGuide).not.toHaveBeenCalled();
+  expect(toggleBag).not.toHaveBeenCalled();
+  expect(journey).not.toHaveBeenCalled();
+  press("Escape", true);
+  expect(escape).toHaveBeenCalledTimes(1);
+  press("Escape");
+  press("n");
+  press("Escape");
+  expect(journey).toHaveBeenCalledTimes(1);
+  expect(toggleGuide).toHaveBeenCalledTimes(1);
+  press("b");
+  press("Escape");
+  expect(escape).toHaveBeenCalledTimes(2);
+  press("m");
+  expect(action).toHaveBeenCalledOnce();
 });

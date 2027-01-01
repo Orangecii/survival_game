@@ -42,6 +42,22 @@ export function createCombatRenderer(ctx: CanvasRenderingContext2D, game: Game) 
       ctx.lineTo(36, 0);
       ctx.lineTo(24, 5);
       ctx.fill();
+    } else if (id === "sword") {
+      ctx.rotate(phase * 1.5 - 0.6);
+      ctx.fillStyle = "#885028";
+      ctx.fillRect(4, -2, 11, 4);
+      ctx.fillStyle = "#ffcd62";
+      ctx.fillRect(13, -7, 4, 14);
+      ctx.fillStyle = "#c8e8fc";
+      ctx.beginPath();
+      ctx.moveTo(17, -3);
+      ctx.lineTo(45, -3);
+      ctx.lineTo(52, 0);
+      ctx.lineTo(45, 3);
+      ctx.lineTo(17, 3);
+      ctx.fill();
+      ctx.fillStyle = "#6f94aa";
+      ctx.fillRect(18, 0, 27, 2);
     } else if (id === "bow") {
       ctx.beginPath();
       ctx.moveTo(10, -14);
@@ -97,7 +113,13 @@ export function createCombatRenderer(ctx: CanvasRenderingContext2D, game: Game) 
         ctx.strokeStyle = "#ffbc76";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(a.x, a.y, CombatConfig.biteReach, 0, Math.PI * 2);
+        ctx.arc(
+          a.x,
+          a.y,
+          a.kind === "guardian" ? CombatConfig.guardianReach : CombatConfig.biteReach,
+          0,
+          Math.PI * 2,
+        );
         ctx.stroke();
         ctx.fillStyle = "#ff694532";
         ctx.fill();

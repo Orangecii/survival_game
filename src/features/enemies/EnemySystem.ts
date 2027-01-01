@@ -32,28 +32,32 @@ export class EnemySystem {
 
   update(game: Game, seconds: number) {
     const { player } = game;
-    this.animals = this.animals.filter(
-      (a) =>
-        a.hp > 0 &&
-        (game.isNight || a.kind !== "wolf") &&
-        Math.hypot(a.x - player.x, a.y - player.y) < 740,
-    );
-    if (game.isNight) {
-      if (!this.animals.some((a) => a.kind === "wolf")) this.wolfTimer -= seconds;
-      if (this.wolfTimer <= 0) {
-        this.spawn(game, "wolf", 270, 360);
-        this.wolfTimer = 12;
-      }
+    if (game.world.cave) {
+      this.animals = this.animals.filter((a) => a.hp > 0);
     } else {
-      this.wolfTimer = 6;
-      this.wildlifeTimer -= seconds;
-      if (this.wildlifeTimer <= 0) {
-        const first = game.clock < 1;
-        const rabbits = this.animals.filter((a) => a.kind === "rabbit").length;
-        for (let i = rabbits; i < 2; i++)
-          this.spawn(game, "rabbit", first ? 125 : 230, first ? 200 : 350);
-        if (!this.animals.some((a) => a.kind === "boar")) this.spawn(game, "boar", 185, 260);
-        this.wildlifeTimer = 12;
+      this.animals = this.animals.filter(
+        (a) =>
+          a.hp > 0 &&
+          (game.isNight || a.kind !== "wolf") &&
+          Math.hypot(a.x - player.x, a.y - player.y) < 740,
+      );
+      if (game.isNight) {
+        if (!this.animals.some((a) => a.kind === "wolf")) this.wolfTimer -= seconds;
+        if (this.wolfTimer <= 0) {
+          this.spawn(game, "wolf", 270, 360);
+          this.wolfTimer = 12;
+        }
+      } else {
+        this.wolfTimer = 6;
+        this.wildlifeTimer -= seconds;
+        if (this.wildlifeTimer <= 0) {
+          const first = game.clock < 1;
+          const rabbits = this.animals.filter((a) => a.kind === "rabbit").length;
+          for (let i = rabbits; i < 2; i++)
+            this.spawn(game, "rabbit", first ? 125 : 230, first ? 200 : 350);
+          if (!this.animals.some((a) => a.kind === "boar")) this.spawn(game, "boar", 185, 260);
+          this.wildlifeTimer = 12;
+        }
       }
     }
     for (const animal of this.animals) {
@@ -102,6 +106,24 @@ export class EnemySystem {
       return;
     }
 
+    if (a.kind === "bat" || a.kind === "guardian") {
+      const boss = a.kind === "guardian";
+      const reach = boss ? CombatConfig.guardianReach : CombatConfig.biteReach;
+      if (a.warning > 0) {
+        a.warning = Math.max(0, a.warning - seconds);
+        if (!a.warning) {
+          a.cooldown = boss ? 2.4 : 1.3;
+          if (d <= reach && world.clearPath(a, player)) game.combat.bite(game, a);
+        }
+      } else if (d <= (boss ? 56 : 25) && world.clearPath(a, player)) {
+        a.state = "attack";
+        if (a.cooldown <= 0) a.warning = boss ? 0.95 : 0.32;
+      } else if (d < (boss ? 230 : 180) || a.alert > 0) {
+        a.state = "chase";
+        approach(world, a, player, a.speed, seconds);
+      } else if (!boss) this.wander(world, a, seconds);
+      return;
+    }
     const wolf = a.kind === "wolf";
     const fire = wolf ? world.nearestFire(a) : undefined;
     if (

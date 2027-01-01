@@ -1,3 +1,5 @@
+import type { Farm } from "../../farming/Farming";
+import { growTime } from "../../farming/Farming";
 import { Config } from "../../../config/game.config";
 import type { Game } from "../../../core/Game";
 import { Buildings, buildRange } from "../../../data/buildings";
@@ -13,6 +15,7 @@ export function drawBuilding(
   x: number,
   y: number,
   open = false,
+  farm?: Farm,
 ) {
   ctx.save();
   ctx.translate(tileCenter(x), tileCenter(y));
@@ -126,6 +129,61 @@ export function drawBuilding(
     rect(-5, -16, 10, 2, "#765137");
     rect(0, -18, 2, 4, "#553022");
     rect(-7, 9, 18, 2, "#e79444");
+  } else if (kind === "plot") {
+    rect(-15, -9, 30, 21, "#643523");
+    for (const top of [-9, -2, 5])
+      rect(-14, top, 28, 4, farm?.stage === "growing" ? "#975737" : "#c07f43");
+    for (const dx of [-9, 0, 9]) {
+      if (farm?.stage === "empty") continue;
+      const h = farm?.stage === "dry" ? 5 : farm?.stage === "growing" ? 9 + farm.hours : 19;
+      rect(dx - 1, 6 - h, 2, h, "#326c31");
+      poly(
+        [
+          [dx, 6],
+          [dx - 6, 0 - h / 3],
+          [dx, 1],
+        ],
+        "#7dbe43",
+      );
+      poly(
+        [
+          [dx, 2],
+          [dx + 6, -h / 2],
+          [dx, -3],
+        ],
+        "#a5d248",
+      );
+      if (!farm || farm.stage === "ready") rect(dx - 2, -11, 4, 8, "#ffcf44");
+    }
+  } else if (kind === "coop") {
+    rect(-12, -6, 24, 17, "#b06d3e");
+    rect(-7, -4, 14, 14, "#523024");
+    poly(
+      [
+        [-16, -4],
+        [0, -16],
+        [16, -4],
+      ],
+      "#73382b",
+    );
+    poly(
+      [
+        [-13, -7],
+        [0, -16],
+        [14, -7],
+      ],
+      "#df6343",
+    );
+    rect(-6, 2, 12, 8, "#fff0c2");
+    rect(0, -2, 6, 6, "#fff8dc");
+    rect(1, -4, 4, 2, "#e94a28");
+    rect(5, 1, 4, 2, "#ff9d36");
+    rect(3, -1, 2, 2, "#231522");
+    rect(-15, 9, 30, 3, "#e6a85f");
+    if (farm?.stage === "ready") {
+      rect(-12, 4, 4, 5, "#ffefbf");
+      rect(9, 4, 4, 5, "#ffefbf");
+    }
   } else if (kind === "chest") {
     rect(-14, -9, 28, 21, "#452d26");
     rect(-13, -8, 26, 18, "#ad642f");
@@ -148,6 +206,20 @@ export function drawBuilding(
     rect(-11, -9, 23, 8, "#9aafb9");
     rect(-11, -9, 23, 2, "#d5e9e9");
     rect(-4, -10, 8, 10, "#626e77");
+  }
+  if (farm && farm.stage !== "empty") {
+    rect(-13, 12, 26, 4, "#1a2d28");
+    rect(
+      -12,
+      13,
+      farm.stage === "dry" ? 24 : (24 * farm.hours) / growTime,
+      2,
+      farm.stage === "dry" ? "#ff9653" : farm.stage === "ready" ? "#ffef81" : "#79e8be",
+    );
+    if (farm.stage === "ready") {
+      rect(-2, -23, 4, 6, "#ffe178");
+      rect(-2, -16, 4, 2, "#ffe178");
+    }
   }
   ctx.restore();
 }

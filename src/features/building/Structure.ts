@@ -13,6 +13,7 @@ export type Structure = Point &
     | { kind: "wall" | "tent" }
     | { kind: "gate"; open: boolean }
     | { kind: "fire"; fire: Fire }
+    | { kind: "plot" | "coop"; stage: "empty" | "dry" | "growing" | "ready"; hours: number }
     | { kind: "chest"; storage: Inventory }
   );
 
@@ -22,6 +23,9 @@ export function createStructure(kind: BuildingKind, x: number, y: number): Struc
       return { kind, x, y, open: false };
     case "fire":
       return { kind, x, y, fire: { x: tileCenter(x), y: tileCenter(y), fuel: 0 } };
+    case "plot":
+    case "coop":
+      return { kind, x, y, stage: "empty", hours: 0 };
     case "chest":
       return { kind, x, y, storage: new Inventory(chestSlots) };
     default:

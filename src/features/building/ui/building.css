@@ -12,7 +12,7 @@
 }
 #build-tools {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) 0.83fr;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
 }
 #build-bar button {
@@ -94,9 +94,9 @@
   font-size: 12px;
   color: var(--mint);
 }
-@media (max-width: 690px) {
+@media (max-width: 740px) {
   #build-tools {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   #build-tools small {
     gap: 3px;
@@ -135,7 +135,32 @@
     grid-column: 1/-1;
   }
 }
-@media (max-width: 390px) and (max-height: 810px) {
+@media (min-width: 741px) {
+  #build-tools button {
+    font-size: 12px;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  #build-tools kbd {
+    padding-inline: 2px;
+  }
+  #build-tools small {
+    gap: 3px;
+  }
+  #build-tools small span {
+    gap: 1px;
+    font-size: 11px;
+  }
+  #build-tools .item-icon {
+    width: 15px;
+    height: 15px;
+  }
+  #build-tools canvas {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 480px) {
   #build-tools button {
     font-size: 12px;
     gap: 2px;
@@ -146,5 +171,28 @@
   #build-tools canvas {
     width: 18px;
     height: 18px;
+  }
+}
+@media (max-width: 480px) {
+  #build-tools button {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+  }
+  #build-tools kbd {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    font-size: 10px;
+  }
+  #build-tools small {
+    justify-content: center;
+  }
+  #build-tools small span {
+    font-size: 10px;
+  }
+  #build-tools .item-icon {
+    width: 12px;
+    height: 12px;
   }
 }

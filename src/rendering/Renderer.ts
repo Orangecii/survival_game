@@ -1,3 +1,4 @@
+import { cavernSprite, drawClimate, expeditionHUD } from "./Expedition";
 import { Config } from "../config/game.config";
 import type { Game } from "../core/Game";
 import { drawBuilding, drawBuildPreview } from "../features/building/ui/BuildingRenderer";
@@ -55,6 +56,7 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
   }
 
   function darkness() {
+    if (world.cave) return 0.74;
     const h = game.hour;
     if (h >= 20 || h < 5) return 0.72;
     if (h >= 18) return ((h - 18) / 2) * 0.72;
@@ -106,12 +108,21 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
                   x,
                   y,
                   structure.kind === "gate" && structure.open,
+                  structure.kind === "plot" || structure.kind === "coop" ? structure : undefined,
                 );
             },
           });
           continue;
         }
         switch (tile.type) {
+          case Tile.PORTAL:
+          case Tile.IRON:
+          case Tile.CRYSTAL:
+            entities.push({
+              depth: depth + 26,
+              draw: () => cavernSprite(ctx, x, y, tile, world.cave),
+            });
+            break;
           case Tile.TREE:
             entities.push({ depth: depth + 30, draw: () => sprites.drawTree(x, y, tile) });
             break;
@@ -124,7 +135,15 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
           case Tile.FIRE:
             entities.push({
               depth: depth + 24,
-              draw: () => sprites.drawFire(x, y, world.fireLit, game.clock),
+              draw: () => {
+                sprites.drawFire(x, y, world.fireLit, game.clock);
+                if (game.progress.won) {
+                  ctx.fillStyle = "#fff2ac";
+                  ctx.fillRect(tileCenter(x) - 2, y * tileSize - 150, 4, 152);
+                  ctx.fillStyle = "#ffca6277";
+                  ctx.fillRect(tileCenter(x) - 7, y * tileSize - 150, 14, 152);
+                }
+              },
             });
             break;
         }
@@ -171,15 +190,18 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     const width = ctx.measureText(text).width + 24;
     ctx.fillStyle = "#000a";
     ctx.beginPath();
-    ctx.roundRect(canvas.width / 2 - width / 2, canvas.height - 48, width, 30, 8);
+    ctx.roundRect(canvas.width / 2 - width / 2, canvas.height - 72, width, 30, 8);
     ctx.fill();
     ctx.fillStyle = color;
     ctx.textAlign = "center";
-    ctx.fillText(text, canvas.width / 2, canvas.height - 28);
+    ctx.fillText(text, canvas.width / 2, canvas.height - 52);
     ctx.restore();
   }
 
-  function draw(showMap: boolean, preview: Point | null) {
+  function draw(
+    options: { map: boolean; weather: boolean; tracker: boolean },
+    preview: Point | null,
+  ) {
     const bounds = camera.visibleTiles();
 
     // Chỉ dịch phần thế giới. Ánh sáng, bản đồ nhỏ và chữ dùng tọa độ màn hình.
@@ -193,13 +215,15 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     ctx.restore();
 
     drawDarkness();
+    if (options.weather) drawClimate(ctx, game);
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
     battle.indicators();
     if (preview) drawBuildPreview(ctx, game, preview);
     ctx.restore();
     battle.hud();
-    if (showMap && !preview) drawMinimap(ctx);
+    expeditionHUD(ctx, game, options.tracker);
+    if (options.map && !preview) drawMinimap(ctx);
     if (!preview) drawHint();
     drawMessage();
   }

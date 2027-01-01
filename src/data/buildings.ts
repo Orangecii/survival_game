@@ -30,6 +30,16 @@ export const Buildings = {
     cost: { wood: 4, rope: 1 },
     info: `Nhấn E để nghỉ. Hồi tối đa ${restEnergy} năng lượng, tiêu hao ${restCost} điểm no và ${restCost} điểm nước.`,
   },
+  plot: {
+    name: "Luống ngô",
+    cost: { wood: 1, fiber: 1 },
+    info: "Nhấn E để gieo 1 quả mọng, rồi tưới bằng 6 điểm nước hoặc chờ mưa. Sau 6 giờ thu 3 bắp.",
+  },
+  coop: {
+    name: "Chuồng gà",
+    cost: { wood: 3, fiber: 2 },
+    info: "Nhấn E cho gà ăn 1 bắp. Sau 6 giờ, quay lại lấy 2 trứng.",
+  },
 } satisfies Record<string, { name: string; cost: ItemAmounts; info: string }>;
 
 export type BuildingKind = keyof typeof Buildings;

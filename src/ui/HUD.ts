@@ -35,7 +35,7 @@ export function createHUD(onRestart: () => void) {
   }));
   const time = element("time");
   const items = element("items");
-  items.title = "Nhiên liệu còn lại ở lửa trại gần nhất";
+
   const pad = (value: number) => String(Math.floor(value)).padStart(2, "0");
 
   return function updateUI(game: Game) {
@@ -48,7 +48,8 @@ export function createHUD(onRestart: () => void) {
     const nearest = world.nearestFire(player, false) ?? world.camp;
     const fuel = nearest.fuel > 0 ? Math.ceil(nearest.fuel) + "h" : "tắt";
     time.textContent = `${game.isNight ? "🌙" : "☀️"} Ngày ${game.day}, ${pad(hour)}:${pad((hour % 1) * 60)}`;
-    items.textContent = `🔥 ${fuel}`;
+    items.textContent = world.cave ? "⛏ " + player.inventory.count("iron") : `🔥 ${fuel}`;
+    items.title = world.cave ? "Quặng sắt trong túi" : "Nhiên liệu còn lại ở lửa trại gần nhất";
 
     if (game.dead) result.textContent = `Bạn đã sống sót ${game.day} ngày.`;
     overlay.style.display = game.dead ? "flex" : "none";

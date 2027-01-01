@@ -6,6 +6,7 @@ import { Weapons } from "./weapons";
 
 export const chapters = [
   { id: "controls", title: "Điều khiển" },
+  { id: "journey", title: "Hành trình" },
   { id: "survival", title: "Sinh tồn" },
   { id: "inventory", title: "Túi đồ" },
   { id: "items", title: "Vật phẩm" },
@@ -26,6 +27,8 @@ export const controls = [
   ["Q", "Ăn quả trong túi"],
   ["F", "Dùng đồ đang cầm"],
   ["1–9", "Chọn ô nhanh"],
+  ["N", "Xem nhiệm vụ"],
+  ["Esc", "Tạm dừng và lưu"],
   ["I", "Mở túi đồ"],
   ["C", "Mở bảng chế tạo"],
   ["B", "Bật hoặc tắt xây dựng"],
@@ -46,6 +49,26 @@ interface Note {
 
 export const notes = {
   tips: [
+    {
+      icon: "beacon",
+      title: "Giữ lại hành trình",
+      text: "Esc mở menu. Có 3 ô lưu tay và 1 ô tự lưu sau mỗi 30 giây. Xuất tệp trước khi chuyển máy. Nhấn N xem nhiệm vụ.",
+    },
+    {
+      icon: "corn",
+      title: "Làm vườn và nuôi gà",
+      text: "B rồi 6 để dựng luống, 7 để dựng chuồng. Nhấn E cạnh mỗi công trình để chăm sóc và thu hoạch.",
+    },
+    {
+      icon: "water",
+      title: "Theo dõi thời tiết",
+      text: "Mưa tưới luống và giảm khát. Nắng gắt làm mất nước nhanh, sương mù hạn chế tầm nhìn. Đồi khô ở phía nam cần thêm nước.",
+    },
+    {
+      icon: "crystal",
+      title: "Chuyến đi vào hang",
+      text: "Cầm cuốc đá để khai thác sắt và tinh thể. Mang theo than để rèn kiếm. Đường về ở phía tây hang.",
+    },
     {
       icon: "wood",
       title: "Chặt trọn cây",
@@ -133,24 +156,33 @@ export const notes = {
       title: "Bắn cung",
       text: `Nhấp chuột trái để ngắm bắn. Mỗi phát tốn 1 tên và gây ${Weapons.bow.damage} sát thương. Cây và đá có thể chắn tên.`,
     },
+    { icon: "sword", title: "Kiếm sắt", text: Items.sword.info },
     { icon: "armor", title: "Giáp da", text: Items.armor.info },
     {
       icon: "meat",
       title: "Nhặt chiến lợi phẩm",
-      text: "Sau khi hạ thú, đến gần túi đồ rơi và nhấn E để lấy thịt và da.",
+      text: "Sau khi hạ thú, đến gần túi đồ rơi và nhấn E để nhặt chiến lợi phẩm.",
     },
   ],
 } satisfies Record<string, Note[]>;
 
-export const dodgeTip = `Khi thấy vòng cam, nhấn K để né hoặc đánh trúng thú để ngắt đòn. Né tốn ${CombatConfig.dodgeCost} năng lượng và hồi sau ${CombatConfig.dodgeCooldown.toLocaleString("vi-VN")} giây.`;
+export const dodgeTip = `Nhấn K để né vòng cam. Có thể đánh ngắt đòn của thú, trừ Hộ vệ đá. Né tốn ${CombatConfig.dodgeCost} năng lượng và hồi sau ${CombatConfig.dodgeCooldown.toLocaleString("vi-VN")} giây.`;
 
 export const animalNotes = {
+  bat: "Bay nhanh qua các buồng hang. Né rồi phản công khi nó dừng lại.",
+  guardian: "Bảo vệ phòng phía đông. Né khỏi vòng chấn động, đòn đánh không ngắt được cú đập.",
   rabbit: "Bỏ chạy khi bạn đến gần. Dùng cung để săn từ xa.",
   boar: "Đuổi theo nếu bạn đến quá gần hoặc đánh nó. Lùi ra khi thấy vòng cam.",
   wolf: "Săn vào ban đêm và biến mất lúc bình minh. Sói tránh lửa và mạnh dần đến ngày 8.",
 } satisfies Record<AnimalKind, string>;
 
 export const itemClues: Record<ItemId, string> = {
+  corn: "Gieo quả mọng trong luống và tưới nước.",
+  egg: "Cho gà ăn ngô rồi đợi 6 giờ.",
+  iron: "Cầm cuốc đá tìm vỉa đỏ trong hang.",
+  crystal: "Tìm vỉa xanh trong hang.",
+  sword: "Chế vũ khí bằng quặng sắt, gỗ và than.",
+  beacon: "Kết hợp sắt, gỗ và tinh thể để phát tín hiệu.",
   food: "Hái quả ở bụi cây.",
   wood: "Chặt một cây.",
   fiber: "Đốn hết một cây để lấy phần sợi.",
@@ -172,6 +204,8 @@ export const itemClues: Record<ItemId, string> = {
 };
 
 export const animalClues: Record<AnimalKind, string> = {
+  bat: "Dõi theo những đôi cánh trong hang tối.",
+  guardian: "Đi sâu về phía đông trong hang. Cẩn thận với mặt đất rung chuyển.",
   rabbit: "Tìm một con vật nhỏ hay bỏ chạy trên đồng cỏ ban ngày.",
   boar: "Rời trại vào ban ngày và để mắt tới một con thú có nanh. Hãy giữ khoảng cách.",
   wolf: "Quan sát rìa vùng sáng lúc đêm xuống. Nhớ trữ củi trước khi trời tối.",

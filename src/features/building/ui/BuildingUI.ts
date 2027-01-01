@@ -69,13 +69,14 @@ export function createBuildingUI(
     });
     element("build-info").textContent =
       mode === "remove"
-        ? "Nhấp hoặc nhấn E để thu hồi vật liệu · 1–5 để xây"
-        : "Nhấp hoặc nhấn E để đặt · 1–5 chọn · X tháo · Thời gian vẫn trôi";
+        ? "Nhấp hoặc nhấn E để thu hồi vật liệu · 1–7 để xây"
+        : "Nhấp hoặc nhấn E để đặt · 1–7 chọn · X tháo · Thời gian vẫn trôi";
   }
 
   function select(mode: BuildMode | null) {
     const game = getGame();
     if (game.dead || game.paused) return;
+    if (mode && game.world.cave) return game.say("Chỉ xây được trên mặt đảo.");
     game.building.mode = mode;
     refresh();
   }

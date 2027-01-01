@@ -6,17 +6,22 @@ import type { Point } from "../../utils/math";
 import type { Animal } from "../enemies/Animal";
 import type { Inventory } from "../inventory/Inventory";
 
-export type DiscoveryPage = "items" | "animals";
+import { badgeIds, type Badge } from "../progress/Progress";
+export type DiscoveryPage = "items" | "animals" | "journey";
 export const itemIds = Object.keys(Items) as ItemId[];
 export const animalKinds = Object.keys(Species) as AnimalKind[];
 
 export class Discoveries {
+  readonly badges = new Set<Badge>();
   readonly items = new Set<ItemId>();
   readonly animals = new Set<AnimalKind>();
   readonly changed = new EventBus<DiscoveryPage>();
 
   constructor(saved?: unknown) {
     if (!saved || typeof saved !== "object") return;
+    if ("badges" in saved && Array.isArray(saved.badges)) {
+      for (const id of saved.badges) if (badgeIds.includes(id)) this.badges.add(id);
+    }
     if ("items" in saved && Array.isArray(saved.items)) {
       for (const id of saved.items) if (itemIds.includes(id)) this.items.add(id);
     }
@@ -26,9 +31,22 @@ export class Discoveries {
   }
 
   snapshot() {
-    return { items: [...this.items], animals: [...this.animals] };
+    return {
+      items: [...this.items],
+      animals: [...this.animals],
+      ...(this.badges.size ? { badges: [...this.badges] } : {}),
+    };
   }
 
+  merge(other: Discoveries) {
+    for (const id of ["items", "animals", "journey"] as const) {
+      const key = id === "journey" ? "badges" : id;
+      const values: Set<string> = this[key];
+      const before = values.size;
+      for (const value of other[key]) values.add(value);
+      if (values.size !== before) this.changed.emit(id);
+    }
+  }
   recordInventory(bag: Inventory) {
     const before = this.items.size;
     for (const slot of bag.slots) if (slot) this.items.add(slot.id);

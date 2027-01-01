@@ -1,3 +1,4 @@
+import { biomeAt } from "../features/environment/Environment";
 import { Config } from "../config/game.config";
 import { tileCenter, type TileState } from "../world/Tile";
 import { ellipse } from "./canvas";
@@ -36,7 +37,7 @@ export function createWorldSprites(ctx: CanvasRenderingContext2D) {
     ctx.fillRect(cx - 4, by - 16, 8, 16);
     ctx.fillStyle = "#a47141";
     ctx.fillRect(cx - 3, by - 14, 2, 13);
-    if (tile.shade > 0.59) {
+    if (tile.shade > 0.59 || biomeAt(x, y) === "pine") {
       drawPine(cx, by);
       return;
     }

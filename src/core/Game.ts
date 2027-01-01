@@ -9,15 +9,75 @@ import { Player } from "../features/player/Player";
 import { movePlayer, type Movement } from "../features/player/PlayerController";
 import { updateSurvival } from "../features/survival/SurvivalSystem";
 import { World } from "../world/World";
+import { skyAt, type Weather } from "../features/environment/Environment";
+import { Progress } from "../features/progress/Progress";
+import { createAnimal } from "../features/enemies/Animal";
+import { tileCenter } from "../world/Tile";
+import { exitCell } from "../world/Cavern";
+import type { Point } from "../utils/math";
 import { EventBus } from "./EventBus";
+
+export class Area {
+  readonly combat = new CombatSystem();
+  readonly enemies = new EnemySystem();
+  constructor(readonly world: World) {}
+}
 
 // Mỗi ván sở hữu toàn bộ trạng thái của nó, độc lập với Canvas và bàn phím.
 export class Game {
   readonly player = new Player();
-  readonly world: World;
-  readonly combat = new CombatSystem();
+  readonly surface: Area;
+  cavern?: Area;
+  returnPoint?: Point;
   readonly building = new BuildingSystem();
-  readonly enemies = new EnemySystem();
+  readonly progress = new Progress();
+  accolade = { text: "", remaining: 0 };
+  get current() {
+    return this.returnPoint && this.cavern ? this.cavern : this.surface;
+  }
+  get world() {
+    return this.current.world;
+  }
+  get combat() {
+    return this.current.combat;
+  }
+  get enemies() {
+    return this.current.enemies;
+  }
+  get weather(): Weather {
+    return this.world.cave ? "cave" : skyAt(this.time, this.world.seed);
+  }
+
+  travel() {
+    if (this.dead || this.paused) return;
+    const p = this.player;
+    if (this.returnPoint) {
+      p.x = this.returnPoint.x;
+      p.y = this.returnPoint.y;
+      this.returnPoint = undefined;
+      this.say("Đã trở lại mặt đảo.");
+    } else {
+      if (!this.cavern) {
+        this.cavern = new Area(new World(this.world.seed, true));
+        for (const dx of [-6, 2, 11]) {
+          this.cavern.enemies.animals.push(
+            createAnimal(
+              dx === 11 ? "guardian" : "bat",
+              tileCenter(Config.spawn.x + dx),
+              tileCenter(Config.spawn.y),
+            ),
+          );
+        }
+      }
+      this.returnPoint = { x: p.x, y: p.y };
+      p.x = tileCenter(exitCell.x + 1);
+      p.y = tileCenter(exitCell.y);
+      this.progress.mark(this, "cave");
+      this.say("Hang tinh thể · Lối về ở phía tây. Cầm đuốc để soi đường.");
+    }
+    this.building.mode = null;
+    p.dir = { x: 1, y: 0 };
+  }
   readonly ended = new EventBus();
   paused = false;
   time = 6;
@@ -28,7 +88,7 @@ export class Game {
     seed?: number,
     readonly discoveries = new Discoveries(),
   ) {
-    this.world = new World(seed);
+    this.surface = new Area(new World(seed));
     const bag = this.player.inventory;
     discoveries.recordInventory(bag);
     bag.changed.subscribe(() => discoveries.recordInventory(bag));
@@ -57,6 +117,7 @@ export class Game {
   update(seconds: number, movement: Movement) {
     if (this.paused) return;
     this.clock += seconds;
+    this.accolade.remaining = Math.max(0, this.accolade.remaining - seconds);
     if (this.message.remaining > 0) this.message.remaining -= seconds;
     if (this.player.drinkCooldown > 0) this.player.drinkCooldown -= seconds;
     if (this.dead) return;
@@ -75,8 +136,15 @@ export class Game {
     } else {
       running = movePlayer(this.player, this.world, movement, seconds);
     }
-    updateSurvival(this.player, this.world, running, hours);
-    this.world.update(seconds, hours);
+    updateSurvival(this.player, this.world, running, hours, this.weather);
+    this.surface.world.update(
+      seconds,
+      hours,
+      skyAt(this.time, this.world.seed) === "rain",
+      this.returnPoint ?? this.player,
+    );
+    this.cavern?.world.update(seconds, hours);
+    if (this.time >= 30 && !this.dead) this.progress.award(this, "dawn");
     this.combat.update(this, seconds);
     if (!this.dead) this.enemies.update(this, seconds);
     this.combat.dashing = Math.max(0, this.combat.dashing - seconds);

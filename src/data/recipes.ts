@@ -11,6 +11,8 @@ export const Recipes = {
   torch: { cost: { wood: 1, coal: 1 }, output: { torch: 1 } },
   bandage: { cost: { herb: 3 }, output: { bandage: 1 } },
   rope: { cost: { fiber: 2 }, output: { rope: 1 } },
+  sword: { cost: { iron: 3, wood: 1, coal: 1 }, output: { sword: 1 } },
+  beacon: { cost: { crystal: 3, iron: 2, wood: 3 }, output: { beacon: 1 } },
   pack: { cost: { rope: 2, wood: 2 }, extraSlots: InventoryConfig.extraSlots },
 } satisfies Record<
   string,

@@ -1,6 +1,9 @@
 import type { Movement } from "../features/player/PlayerController";
 
 interface KeyBindings {
+  isMenuOpen?: () => boolean;
+  onEscape?: () => void;
+  onJourney?: () => void;
   onInteract: () => void;
   onEat: () => void;
   onRestart: () => void;
@@ -19,6 +22,9 @@ interface KeyBindings {
 }
 
 export function bindKeyboard({
+  isMenuOpen,
+  onEscape,
+  onJourney,
   onInteract,
   onEat,
   onRestart,
@@ -41,6 +47,25 @@ export function bindKeyboard({
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.toLowerCase();
+    if (isMenuOpen?.()) {
+      keys.clear();
+      if (key === "escape") {
+        event.preventDefault();
+        if (!event.repeat) onEscape?.();
+      }
+      return;
+    }
+    if (key === "n" && !isPaused() && onJourney) {
+      keys.clear();
+      if (!event.repeat) onJourney();
+      return;
+    }
+    if (key === "escape" && !isPaused() && !isBuilding() && onEscape) {
+      keys.clear();
+      event.preventDefault();
+      if (!event.repeat) onEscape();
+      return;
+    }
     if (key === "h" || (key === "escape" && isGuideOpen())) {
       event.preventDefault();
       if (!event.repeat && (!isPaused() || isGuideOpen())) {

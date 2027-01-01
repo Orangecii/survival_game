@@ -40,7 +40,56 @@ export function drawAnimal(ctx: CanvasRenderingContext2D, a: Animal) {
     ctx.scale(a.face, 1);
     ellipse(ctx, 0, 8, a.half + 4, 4, "#14293050");
     const stride = Math.sin(a.walk * 0.18);
-    if (a.kind === "rabbit") {
+    if (a.kind === "bat") {
+      ctx.translate(0, -5 + Math.sin(a.walk / 7) * 2);
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.rotate(stride * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(2, -3);
+        ctx.quadraticCurveTo(12, -14, 20, -9);
+        ctx.quadraticCurveTo(15, -6, 16, 1);
+        ctx.quadraticCurveTo(10, -4, 8, 4);
+        ctx.lineTo(3, 6);
+        ctx.fillStyle = "#563c77";
+        ctx.fill();
+        ctx.strokeStyle = "#bd98da";
+        ctx.stroke();
+        ctx.restore();
+      }
+      ellipse(ctx, 0, -1, 7, 8, "#282039");
+      ctx.fillStyle = "#38314f";
+      ctx.fillRect(-6, -11, 3, 7);
+      ctx.fillRect(3, -11, 3, 7);
+      ctx.fillStyle = "#ffb35d";
+      ctx.fillRect(-4, -3, 3, 2);
+      ctx.fillRect(2, -3, 3, 2);
+    } else if (a.kind === "guardian") {
+      const gem = a.warning > 0 ? "#ffad50" : "#80f8ee";
+      const block = (x: number, y: number, w: number, h: number) => {
+        ctx.fillStyle = "#20283d";
+        ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+        ctx.fillStyle = "#59647c";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = "#8b9cae";
+        ctx.fillRect(x, y, w, 3);
+      };
+      for (const dir of [-1, 1]) {
+        block(dir * 7 - 5, 2 + dir * stride * 2, 10, 10);
+        block(dir * 16 - 6, a.warning > 0 ? -28 : -13 + dir * stride * 2, 12, 18);
+      }
+      block(-12, -15, 24, 20);
+      block(-9, -24, 18, 13);
+      ctx.fillStyle = "#152032";
+      ctx.fillRect(-6, -20, 13, 6);
+      ctx.fillStyle = gem;
+      ctx.fillRect(-4, -18, 4, 2);
+      ctx.fillRect(2, -18, 4, 2);
+      ctx.translate(0, -5);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-4, -4, 8, 8);
+    } else if (a.kind === "rabbit") {
       ctx.translate(0, -Math.max(0, stride) * 5);
       ellipse(ctx, -2, 5, 8, 3, "#bc9875");
       ellipse(ctx, -9, 0, 4, 4, "#fff7e6");

@@ -1,4 +1,5 @@
 import { WorldConfig as Config } from "../config/world.config";
+import { biomeAt } from "../features/environment/Environment";
 import { mix } from "../utils/math";
 import { mulberry } from "../utils/random";
 import { Tile, type TileState, type TileType } from "./Tile";
@@ -127,13 +128,32 @@ export function generateIsland(seed: number) {
       const tile = tiles[y][x];
       if (tile.type !== Tile.GRASS) continue;
       if (Math.abs(y - spawn.y) <= 3 && x >= spawn.x - 7 && x <= fire.x + 1) continue;
-      const treeChance = 0.035 + tile.shade ** 2 * 0.55;
+      const zone = biomeAt(x, y);
+      const treeChance =
+        zone === "dry" ? 0.045 : 0.035 + tile.shade ** 2 * 0.55 + (zone === "pine" ? 0.09 : 0);
+      const bushes = zone === "grove" ? 0.14 : 0.04;
+      const rocks = zone === "dry" ? 0.13 : 0.035;
       const roll = random();
-      if (roll >= treeChance + 0.075 || dividesPath(x, y)) continue;
+      if (roll >= treeChance + bushes + rocks || dividesPath(x, y)) continue;
       if (roll < treeChance) tile.type = Tile.TREE;
-      else if (roll < treeChance + 0.04) tile.type = Tile.BUSH;
+      else if (roll < treeChance + bushes) tile.type = Tile.BUSH;
       else tile.type = Tile.ROCK;
     }
   }
+  // Thay một vật cản có thể tiếp cận ở phía đông bằng cửa hang.
+  let best = Infinity,
+    door: TileState | undefined;
+  for (let y = 2; y < rows - 2; y++)
+    for (let x = fire.x + 3; x < columns - 2; x++) {
+      const tile = tiles[y][x];
+      if (tile.type !== Tile.TREE && tile.type !== Tile.BUSH && tile.type !== Tile.ROCK) continue;
+      const d = Math.hypot(x - spawn.x - 12, y - spawn.y);
+      if (d >= best || !ring.some(([dx, dy]) => (!dx || !dy) && open(tiles[y + dy][x + dx].type)))
+        continue;
+      best = d;
+      door = tile;
+    }
+  if (!door) throw new Error("Không tạo được lối vào hang.");
+  door.type = Tile.PORTAL;
   return tiles;
 }

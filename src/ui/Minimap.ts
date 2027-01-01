@@ -22,8 +22,10 @@ export function createMinimap(
   terrain.imageSmoothingQuality = "high";
   terrain.drawImage(landscape, 0, 0, size, height);
   terrain.fillStyle = "#183e2866";
+  const minerals: Point[] = [];
   world.tiles.forEach((row, y) =>
     row.forEach((tile, x) => {
+      if (tile.type === Tile.IRON || tile.type === Tile.CRYSTAL) minerals.push({ x, y });
       if (tile.type === Tile.TREE)
         terrain.fillRect(x * tileSize * scale, y * tileSize * scale, 1, 1);
     }),
@@ -42,10 +44,20 @@ export function createMinimap(
     ctx.beginPath();
     ctx.roundRect(0, 0, size, height, 9);
     ctx.clip();
+    if (world.cave) {
+      ctx.translate(size / 2, height / 2);
+      ctx.scale(3, 3);
+      ctx.translate(-size / 2, -height / 2);
+      ctx.lineWidth = 0.4;
+    }
     ctx.drawImage(map, 0, 0);
+    for (const { x, y } of minerals) {
+      if (!world.tiles[y][x].active) continue;
+      ctx.fillStyle = world.tiles[y][x].type === Tile.IRON ? "#ffc270" : "#57f5e2";
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
     for (const structure of world.structures.values()) {
-      const important =
-        structure.kind === "chest" || structure.kind === "tent" || structure.kind === "fire";
+      const important = structure.kind !== "wall" && structure.kind !== "gate";
       const width = important ? 3 : 1;
       ctx.fillStyle =
         structure.kind === "fire"
@@ -67,7 +79,20 @@ export function createMinimap(
 
     // Luôn đánh dấu vị trí trại, kể cả khi lửa đã tắt.
     ctx.save();
-    ctx.translate(world.fireX * scale, world.fireY * scale);
+    if (world.cave) {
+      ctx.translate(world.portal.x + 0.5, world.portal.y + 0.5);
+      ctx.scale(0.5, 0.5);
+    } else {
+      ctx.save();
+      ctx.translate(world.portal.x + 0.5, world.portal.y + 0.5);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "#57f5e2";
+      ctx.strokeStyle = "#0a434b";
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.strokeRect(-3, -3, 6, 6);
+      ctx.restore();
+      ctx.translate(world.fireX * scale, world.fireY * scale);
+    }
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = "#ff9b30";
     ctx.strokeStyle = "#633323";
@@ -76,10 +101,10 @@ export function createMinimap(
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(player.x * scale, player.y * scale, 3, 0, Math.PI * 2);
+    ctx.arc(player.x * scale, player.y * scale, world.cave ? 1 : 3, 0, Math.PI * 2);
     ctx.fillStyle = "#fff";
     ctx.fill();
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = world.cave ? 0.36 : 1.5;
     ctx.strokeStyle = "#112338";
     ctx.stroke();
     ctx.restore();

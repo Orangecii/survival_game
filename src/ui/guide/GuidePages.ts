@@ -1,3 +1,4 @@
+import { quests, badgeIds, badges } from "../../features/progress/Progress";
 import type { Game } from "../../core/Game";
 import {
   animalNotes,
@@ -117,7 +118,7 @@ function buildingPage(page: HTMLElement, game: Game) {
   page.insertAdjacentHTML(
     "beforeend",
     tip(
-      "Nhấn B, chọn 1–5 rồi nhấp ô đất trống hoặc nhấn E. X để tháo và thu hồi vật liệu. Esc để thoát. Thời gian vẫn trôi khi xây.",
+      "Nhấn B, chọn 1–7 rồi nhấp ô đất trống hoặc nhấn E. X để tháo và thu hồi vật liệu. Esc để thoát. Thời gian vẫn trôi khi xây.",
     ),
   );
 }
@@ -159,6 +160,15 @@ export function renderPage(
   drawMap: (surface: HTMLCanvasElement) => void,
 ) {
   switch (id) {
+    case "journey": {
+      const { done } = game.progress;
+      const earned = game.discoveries.badges;
+      page.innerHTML = `<div class="discovery-progress">Nhiệm vụ · ${done.size} / ${quests.length}<progress value="${done.size}" max="${quests.length}" aria-label="Nhiệm vụ"></progress></div>
+      <div class="guide-notes">${quests.map((q) => `<article class="${done.has(q.id) ? "quest-done" : ""}">${itemIcon(q.icon)}<div><h4>${done.has(q.id) ? "✓ " : ""}${q.title}</h4><p>${q.hint}</p></div></article>`).join("")}</div>
+      <h3>Thành tựu · ${earned.size} / ${badgeIds.length}</h3>
+      <div class="badge-list">${badgeIds.map((id) => `<span class="${earned.has(id) ? "unlocked" : ""}">${earned.has(id) ? "★" : "☆"} ${badges[id]}</span>`).join("")}</div>`;
+      break;
+    }
     case "controls":
       page.innerHTML = controlsPage();
       break;
@@ -187,13 +197,14 @@ export function renderPage(
       const legend = document.createElement("div");
       legend.className = "guide-map";
       legend.innerHTML = `<div>
-        <h4>Đảo của bạn</h4>
+        <h4>${game.world.cave ? "Hang tinh thể" : "Đảo của bạn"}</h4>
         <p>Nhấn M khi chơi để ẩn hoặc hiện bản đồ nhỏ.</p>
         <ul>
           <li><i></i>Vị trí của bạn</li>
-          <li><i></i>Trại, kể cả khi lửa tắt</li>
+          <li><i></i>${game.world.cave ? "Lối ra ở phía tây" : "Trại ban đầu"}</li>
           <li><i></i>Vùng đang nhìn thấy</li>
-          <li><i></i>Lều, rương và bếp mới</li>
+          <li><i></i>${game.world.cave ? "Vỉa quặng" : "Công trình mới"}</li>
+          <li><i></i>${game.world.cave ? "Tinh thể" : "Lối vào hang phía đông"}</li>
         </ul></div>`;
       legend.prepend(map);
       page.append(legend);

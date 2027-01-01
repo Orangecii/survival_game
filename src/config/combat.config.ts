@@ -8,6 +8,7 @@ export const CombatConfig = Object.freeze({
   swingDuration: 0.2,
   popupDuration: 0.7,
   biteReach: 39,
+  guardianReach: 78,
   damageCooldown: 0.45,
   armorReduction: 0.4,
   arrowSpeed: 430,

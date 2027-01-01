@@ -1,5 +1,7 @@
 import { Config } from "../../config/game.config";
 import type { Game } from "../../core/Game";
+import { farmHint, tend } from "../farming/Farming";
+import { region } from "../environment/Environment";
 import { restCost } from "../../data/buildings";
 import { Items, itemEntries, type ItemAmounts, type ItemId } from "../../data/items";
 import type { Point } from "../../utils/math";
@@ -16,6 +18,22 @@ interface Target extends Point {
 
 function fireTarget(game: Game, x: number, y: number, fire: Fire): Target {
   const bag = game.player.inventory;
+  if (fire === game.world.camp && bag.held?.id === "beacon" && !game.progress.won) {
+    return {
+      x,
+      y,
+      label: "Thắp đèn hiệu",
+      run: () => {
+        const next = game.progress.next;
+        if (next && next.id !== "rescue")
+          return game.say("Cần hoàn thành trước · " + next.title + " (N)");
+        if (fire.fuel <= 0) return game.say("Chọn gỗ rồi nhấn E để nhóm lửa trước.");
+        bag.removeOne(bag.selected);
+        game.progress.mark(game, "rescue");
+        game.say("Đội cứu hộ đã nhận tín hiệu!", "#ffdd92");
+      },
+    };
+  }
   if (bag.held?.id === "meat")
     return { x, y, label: "Nướng thịt", run: () => Interactions.cook(game, fire) };
   const label = bag.count("wood")
@@ -31,6 +49,9 @@ function structureTarget(game: Game, structure: Structure): Target | null {
   switch (structure.kind) {
     case "fire":
       return fireTarget(game, x, y, structure.fire);
+    case "plot":
+    case "coop":
+      return { x, y, label: farmHint(structure), run: () => tend(game, structure) };
     case "tent":
       return {
         x,
@@ -64,7 +85,7 @@ export const Interactions = {
       return {
         x: Math.floor(drop.x / Config.tileSize),
         y: Math.floor(drop.y / Config.tileSize),
-        label: "Nhặt thịt và da",
+        label: "Nhặt chiến lợi phẩm",
         run() {
           if (Interactions.collect(game, drop.loot))
             combat.drops.splice(combat.drops.indexOf(drop), 1);
@@ -83,6 +104,16 @@ export const Interactions = {
         if (!tile?.active) continue;
         const distance = Math.hypot(tileCenter(x) - fx, tileCenter(y) - fy);
         if (distance >= closest || !world.canReach(player, x, y)) continue;
+        if (tile.type === Tile.PORTAL) {
+          best = {
+            x,
+            y,
+            label: world.cave ? "Trở về đảo" : "Vào hang tinh thể",
+            run: () => game.travel(),
+          };
+          closest = distance;
+          continue;
+        }
         const structure = world.structureAt(x, y);
         if (structure || tile.type === Tile.FIRE) {
           const target = structure
@@ -112,6 +143,17 @@ export const Interactions = {
         return { label: "Hái quả", run: this.harvest };
       case Tile.TREE:
         return { label: bag.held?.id === "axe" ? "Đốn bằng rìu" : "Chặt cây", run: this.chop };
+      case Tile.IRON:
+      case Tile.CRYSTAL:
+        return {
+          label:
+            bag.held?.id !== "pick"
+              ? "Cần cầm cuốc đá"
+              : type === Tile.IRON
+                ? "Đào quặng sắt"
+                : "Đào tinh thể",
+          run: this.mine,
+        };
       case Tile.ROCK:
         return {
           label: bag.held?.id === "pick" ? "Khai thác đá và than" : "Nhặt đá",
@@ -140,7 +182,8 @@ export const Interactions = {
   },
 
   harvest(game: Game, tile: TileState) {
-    if (!Interactions.collect(game, { food: 2, herb: 1 })) return;
+    if (!Interactions.collect(game, { food: region(game.player) === "grove" ? 3 : 2, herb: 1 }))
+      return;
     game.world.deplete(tile, 45);
   },
 
@@ -160,8 +203,10 @@ export const Interactions = {
     const axe = game.player.inventory.held?.id === "axe";
     const wood = axe ? 3 - tile.hits : 1;
     const loot: ItemAmounts = { wood };
-    if (tile.hits + wood >= 3) loot.fiber = 1;
+    if (tile.hits + wood >= 3) loot.fiber = region(game.player) === "pine" ? 2 : 1;
     if (!Interactions.collect(game, loot, axe ? "axe" : null)) return;
+    game.progress.logs += wood;
+    if (game.progress.logs >= 3) game.progress.mark(game, "wood");
     tile.hits += wood;
     tile.shake = 0.25;
     game.world.changingTiles.add(tile);
@@ -170,7 +215,16 @@ export const Interactions = {
 
   mine(game: Game, tile: TileState) {
     const pick = game.player.inventory.held?.id === "pick";
-    const loot = pick ? { stone: 4, coal: 1 } : { stone: 2 };
+    const ore = tile.type === Tile.IRON || tile.type === Tile.CRYSTAL;
+    if (ore && !pick) return game.say("Hãy cầm cuốc đá để khai thác.");
+    const loot: ItemAmounts =
+      tile.type === Tile.IRON
+        ? { iron: 2 }
+        : tile.type === Tile.CRYSTAL
+          ? { crystal: 1 }
+          : pick
+            ? { stone: 4, coal: 1 }
+            : { stone: 2 };
     if (!Interactions.collect(game, loot, pick ? "pick" : null)) return;
     game.world.deplete(tile, 75);
   },
