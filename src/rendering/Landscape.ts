@@ -21,7 +21,7 @@ export function createLandscape(world: World) {
   const height = world.tiles.map((row) =>
     row.map((tile) => {
       if (tile.type === Tile.WATER) return tile.edge ? -1 : -3;
-      return tile.type === Tile.SAND ? 1 : 3;
+      return tile.type === Tile.SAND || (tile.type === Tile.ISLE && tile.edge) ? 1 : 3;
     }),
   );
 

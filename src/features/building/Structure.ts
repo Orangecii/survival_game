@@ -8,9 +8,14 @@ export interface Fire extends Point {
 }
 
 // Công trình dùng tọa độ ô. Nguồn sáng và vùng bảo vệ dùng pixel.
-export type Structure = Point &
-  (
-    | { kind: "wall" | "tent" }
+export interface Floor extends Point {
+  roof: boolean;
+}
+export function maxIntegrity(level: number) {
+  return level * 80;
+}
+export type Structure = Point & { level: number; hp: number; cooldown: number } & (
+    | { kind: "wall" | "tent" | "bed" | "bench" | "trap" | "tower" }
     | { kind: "gate"; open: boolean }
     | { kind: "fire"; fire: Fire }
     | { kind: "plot" | "coop"; stage: "empty" | "dry" | "growing" | "ready"; hours: number }
@@ -18,17 +23,21 @@ export type Structure = Point &
   );
 
 export function createStructure(kind: BuildingKind, x: number, y: number): Structure {
+  const base = { x, y, hp: maxIntegrity(1), level: 1, cooldown: 0 };
   switch (kind) {
+    case "floor":
+    case "roof":
+      throw Error("Dùng lớp nền để đặt sàn và mái.");
     case "gate":
-      return { kind, x, y, open: false };
+      return { kind, ...base, open: false };
     case "fire":
-      return { kind, x, y, fire: { x: tileCenter(x), y: tileCenter(y), fuel: 0 } };
+      return { kind, ...base, fire: { x: tileCenter(x), y: tileCenter(y), fuel: 0 } };
     case "plot":
     case "coop":
-      return { kind, x, y, stage: "empty", hours: 0 };
+      return { kind, ...base, stage: "empty", hours: 0 };
     case "chest":
-      return { kind, x, y, storage: new Inventory(chestSlots) };
+      return { kind, ...base, storage: new Inventory(chestSlots) };
     default:
-      return { kind, x, y };
+      return { kind, ...base };
   }
 }

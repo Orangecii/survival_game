@@ -1,3 +1,5 @@
+import { createAudio } from "./ui/Audio";
+import type { Mode } from "./data/modes";
 import "./ui/styles/game.css";
 import { Game } from "./core/Game";
 import { startGameLoop } from "./core/GameLoop";
@@ -29,8 +31,8 @@ function start(surface: HTMLCanvasElement, game = new Game(seed, discoveries)) {
   return { game, camera, renderer, area: game.current };
 }
 
-const begin = (loaded?: Game) => {
-  ({ game, camera, renderer, area } = start(canvas, loaded));
+const begin = (loaded?: Game, mode: Mode = game.mode) => {
+  ({ game, camera, renderer, area } = start(canvas, loaded ?? new Game(seed, discoveries, mode)));
   inventoryUI.setGame(game);
   buildUI.bindGame();
 };
@@ -56,10 +58,13 @@ const guide = createGuideUI(
   (surface) => renderer.drawGuideMap(surface),
 );
 const menu = createMenu(() => game, begin);
+const tickAudio = createAudio(() => game, menu.options);
 const readMovement = bindKeyboard({
   isMenuOpen: menu.isOpen,
   onEscape: () => (menu.isOpen() ? menu.back() : menu.pause()),
   onJourney: guide.journey,
+  onSkills: guide.skills,
+  onRaft: () => game.voyage.toggle(game),
   onInteract: () => {
     if (game.building.mode) return buildUI.confirm();
     const storage = Interactions.interact(game);
@@ -93,6 +98,7 @@ canvas.addEventListener("click", (event) => {
 
 startGameLoop((seconds) => {
   game.update(seconds, readMovement());
+  tickAudio(seconds);
   if (!game.paused) {
     camera.follow(game.player, seconds);
     discoveries.observe(game.enemies.animals, camera);

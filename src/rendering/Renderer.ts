@@ -1,3 +1,6 @@
+import { drawAdventure, drawLandmarks } from "./Adventure";
+import { bloodMoon } from "../features/defense/Defense";
+import { maxIntegrity } from "../features/building/Structure";
 import { cavernSprite, drawClimate, expeditionHUD } from "./Expedition";
 import { Config } from "../config/game.config";
 import type { Game } from "../core/Game";
@@ -25,7 +28,7 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
   const sprites = createWorldSprites(ctx);
   const battle = createCombatRenderer(ctx, game);
   const ground = createLandscape(world);
-  const { drawMinimap, drawGuideMap } = createMinimap(world, ground, camera, player);
+  const { drawMinimap, drawGuideMap } = createMinimap(world, ground, camera, player, game);
 
   const darkLayer = document.createElement("canvas");
   darkLayer.width = canvas.width;
@@ -45,11 +48,10 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
         const bx = x * tileSize + 3 + ripple * 18 + Math.sin(phase) * 3;
         const by = y * tileSize + 7 + ((ripple * 3) % 1) * 18;
         ctx.globalAlpha = 0.55 + Math.sin(phase) * 0.35;
-        ctx.strokeStyle = tile.edge ? "#d3fff5" : "#b2f7ff";
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.quadraticCurveTo(bx + 5, by - 3, bx + 8 + ripple * 12, by);
-        ctx.stroke();
+        ctx.fillStyle = tile.edge ? "#d3fff5" : "#b2f7ff";
+        ctx.fillRect(Math.floor(bx), Math.floor(by), 5, 2);
+        ctx.fillRect(Math.floor(bx) + 5, Math.floor(by) - 2, 4 + Math.floor(ripple * 8), 2);
+        ctx.fillRect(Math.floor(bx) + 8, Math.floor(by) + 3, 3, 1);
       }
     }
     ctx.globalAlpha = 1;
@@ -68,7 +70,8 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     if (d <= 0) return;
     darkContext.globalCompositeOperation = "source-over";
     darkContext.clearRect(0, 0, darkLayer.width, darkLayer.height);
-    darkContext.fillStyle = `rgba(6,10,38,${d})`;
+    darkContext.fillStyle =
+      bloodMoon(game) && !world.cave ? `rgba(101,3,23,${d})` : `rgba(6,10,38,${d})`;
     darkContext.fillRect(0, 0, darkLayer.width, darkLayer.height);
     darkContext.globalCompositeOperation = "destination-out";
     const light = (x: number, y: number, r: number) => {
@@ -94,10 +97,28 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
       for (let x = left; x < right; x++) {
         const tile = world.tiles[y][x];
         const depth = y * tileSize;
+        const floor = world.floorAt(x, y);
+        if (floor) {
+          drawBuilding(ctx, "floor", x, y);
+          if (floor.roof)
+            entities.push({
+              depth: depth + 42,
+              draw: () => {
+                ctx.save();
+                if (
+                  Math.hypot(player.x - tileCenter(x), player.y - tileCenter(y)) < 64 ||
+                  game.building.mode
+                )
+                  ctx.globalAlpha = 0.27;
+                drawBuilding(ctx, "roof", x, y);
+                ctx.restore();
+              },
+            });
+        }
         const structure = world.structureAt(x, y);
         if (structure) {
           entities.push({
-            depth: depth + 26,
+            depth: structure.kind === "trap" ? depth : depth + 26,
             draw: () => {
               if (structure.kind === "fire")
                 sprites.drawFire(x, y, structure.fire.fuel > 0, game.clock);
@@ -110,6 +131,21 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
                   structure.kind === "gate" && structure.open,
                   structure.kind === "plot" || structure.kind === "coop" ? structure : undefined,
                 );
+              if (structure.level === 2) {
+                ctx.fillStyle = "#ffce65";
+                ctx.fillRect(tileCenter(x) - 3, depth + 23, 7, 3);
+              }
+              if (structure.hp < maxIntegrity(structure.level)) {
+                ctx.fillStyle = "#293148";
+                ctx.fillRect(tileCenter(x) - 12, depth - 3, 24, 4);
+                ctx.fillStyle = "#ff784b";
+                ctx.fillRect(
+                  tileCenter(x) - 12,
+                  depth - 3,
+                  (24 * structure.hp) / maxIntegrity(structure.level),
+                  4,
+                );
+              }
             },
           });
           continue;
@@ -124,7 +160,10 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
             });
             break;
           case Tile.TREE:
-            entities.push({ depth: depth + 30, draw: () => sprites.drawTree(x, y, tile) });
+            entities.push({
+              depth: depth + 30,
+              draw: () => sprites.drawTree(x, y, tile, game.clock),
+            });
             break;
           case Tile.BUSH:
             entities.push({ depth: depth + 24, draw: () => sprites.drawBush(x, y, tile) });
@@ -149,7 +188,10 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
         }
       }
     }
-    entities.push({ depth: player.y + 11, draw: () => drawPlayer(ctx, player) });
+    entities.push({
+      depth: player.y + 11,
+      draw: () => drawPlayer(ctx, player, game.clock, player.sailing && world.onWater(player)),
+    });
     for (const drop of game.combat.drops) {
       entities.push({ depth: drop.y, draw: () => battle.drawDrop(drop) });
     }
@@ -210,7 +252,9 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(ground, 0, 0, columns * tileSize, rows * tileSize);
     drawWater(bounds);
+    drawLandmarks(ctx, game);
     drawEntities(bounds);
+    drawAdventure(ctx, game);
     battle.effects();
     ctx.restore();
 

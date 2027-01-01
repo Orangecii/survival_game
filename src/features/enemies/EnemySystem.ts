@@ -1,3 +1,4 @@
+import { siege } from "../defense/Defense";
 import { CombatConfig } from "../../config/combat.config";
 
 import { Config } from "../../config/game.config";
@@ -25,7 +26,10 @@ export class EnemySystem {
         continue;
       if (kind === "wolf" && world.distanceToFire({ x, y }) < Config.safeRadius) continue;
       this.animals.push(createAnimal(kind, x, y, game.day));
-      if (kind === "wolf") game.say("Có tiếng sói tru…", "#ffb3b3");
+      if (kind === "wolf") {
+        game.sound.emit("howl");
+        game.say("Có tiếng sói tru…", "#ffb3b3");
+      }
       break;
     }
   }
@@ -38,8 +42,10 @@ export class EnemySystem {
       this.animals = this.animals.filter(
         (a) =>
           a.hp > 0 &&
-          (game.isNight || a.kind !== "wolf") &&
-          Math.hypot(a.x - player.x, a.y - player.y) < 740,
+          (a.kind === "raider"
+            ? game.isNight
+            : (game.isNight || a.kind !== "wolf") &&
+              Math.hypot(a.x - player.x, a.y - player.y) < 740),
       );
       if (game.isNight) {
         if (!this.animals.some((a) => a.kind === "wolf")) this.wolfTimer -= seconds;
@@ -123,6 +129,10 @@ export class EnemySystem {
         approach(world, a, player, a.speed, seconds);
       } else if (!boss) this.wander(world, a, seconds);
       return;
+    }
+    if (a.kind === "raider") {
+      if (siege(game, a)) return;
+      a.alert = 6;
     }
     const wolf = a.kind === "wolf";
     const fire = wolf ? world.nearestFire(a) : undefined;

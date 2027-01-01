@@ -1,6 +1,24 @@
-# Đảo sinh tồn 2D · V1.0.0
+# Đảo sinh tồn 2D · V1.9.0
 
-Game sinh tồn trên đảo được viết bằng TypeScript và Canvas 2D. Mục tiêu của V1.0 là tự nuôi sống mình, khám phá hang và phát tín hiệu cứu hộ. Chọn **Chơi mới** để bắt đầu. Nhấn **N** để xem hành trình, **H** để tra sổ tay và **Esc** để lưu game.
+**[Chơi ngay trên trình duyệt](https://orangecii.github.io/survival_game/)** · Dùng bàn phím và chuột. Nếu đang chơi trên máy hoặc bằng tệp ngoại tuyến, hãy xuất ván chơi rồi nhập tệp trên trang web để tiếp tục.
+
+Game sinh tồn trên đảo được viết bằng TypeScript và Canvas 2D. Tự nuôi sống mình, dựng trại, khám phá ba đảo ngoài khơi và tìm đường về nhà. Chọn **Chơi mới** rồi chọn chế độ. Nhấn **N** để xem nhiệm vụ, **P** để học kỹ năng, **H** để tra sổ tay và **Esc** để lưu game.
+
+## Các bản cập nhật sau V1.0
+
+| Phiên bản        | Cách chơi                                                                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| V1.1 · Đánh cá   | Chế cần hoặc lưới bằng **C**, cầm trên tay, đứng cạnh hồ phía tây và nhấn **E**. Khi cá cắn, nhấn **E** trong 2,5 giây. Lưới bắt được 3 cá sau 4 giờ. Chế bè, nhấn **V** và di chuyển qua nước bằng WASD. Nhấn **E** tại điểm lặn để lấy ngọc. Lên hẳn bờ và nhấn **V** để cất bè trước khi vào hang.                    |
+| V1.2 · Nhà ở     | **B → Tab** chuyển giữa hai trang xây. Có thể đặt đồ đạc và mái trên cùng một sàn. **U** trong lúc xây để nâng lên cấp 2 hoặc sửa công trình đã nâng.                                                                                                                                                                    |
+| V1.3 · Kỹ năng   | Thu thập, đánh cá, chế tạo, thu hoạch, giao dịch, hạ thú và khám phá để tích XP. Cứ 40 XP được một điểm, tối đa cấp 10. Chọn **P** và học từ trên xuống theo ba nhánh Sinh tồn, Chiến đấu và Chế tạo.                                                                                                                    |
+| V1.4 · Sự kiện   | Từ 13 giờ mỗi ngày có một sự kiện theo mã đảo. Trú bão dưới mái, tới dấu cam để dập lửa bằng 5 điểm nước hoặc vớt hàng từ thùng trôi và tàu đắm. Đám cháy có thể lan sang cây bên cạnh.                                                                                                                                  |
+| V1.5 · Hải trình | Đi bè đến các điểm tím. Tại Bến Ngọc ở tây bắc, Mai đổi 2 cá lấy 1 sắt. Tại Đảo Sương ở đông bắc, An đổi 1 da lấy 2 dây. Tại Đảo Than ở đông nam, Lâm đổi 1 tinh thể lấy 1 ngọc. Dùng **E** bên quầy hàng hoặc phế tích. **H → Hải trình** để đọc lại nhật ký.                                                           |
+| V1.6 · Phòng thủ | Từ đêm thứ hai, sói đỏ tấn công trên mặt đất, phá được tường, cổng đóng và tháp. Mỗi 7 đêm có trăng máu với ba đợt từ 20 giờ, 23 giờ và 2 giờ sáng. Hạ hết trước bình minh để nhận 3 ngọc, 2 tinh thể và 35 XP.                                                                                                          |
+| V1.7 · Đồ họa    | Nhân vật, sinh vật và cây cối vẽ bằng pixel. Có bóng đổ, sóng nước, ánh lửa, tàn lửa, mảnh gỗ và hiệu ứng trăng máu.                                                                                                                                                                                                     |
+| V1.8 · Âm thanh  | Web Audio tạo nhạc nền theo ngày đêm, hiệu ứng bước chân, chèo bè, chặt cây, mưa và tiếng sói ngay trong trình duyệt. Nhạc và hiệu ứng có công tắc riêng ở **Esc → Cài đặt**.                                                                                                                                            |
+| V1.9 · Chế độ    | **Dễ** giảm 40% đói khát và sát thương từ thú, ít sói đỏ hơn. **Thường** dùng các chỉ số cơ bản. **Hardcore** tăng 35% đói khát và 50% sát thương từ thú, thêm sói đỏ, cần kỹ năng để tự hồi máu. **Sandbox** bất tử, luôn no đủ, miễn phí xây dựng và chế tạo, mở sẵn công thức. Cả bốn chế độ đều cho phép lưu và tải. |
+
+**Kết thúc thứ hai** có thể chọn khi chưa phát tín hiệu. Đọc nhật ký trong ba phế tích để ghép bản đồ. Mở cửa đá phía đông hang để học công thức la bàn cổ. Chế la bàn ở cạnh bàn chế tạo. Sau khi hoàn thành sáu nhiệm vụ đầu, cầm la bàn và nhấn **E** cạnh lửa trại gốc đang cháy để đưa cả đoàn về.
 
 ## Hành trình cứu hộ
 
@@ -31,6 +49,8 @@ Mở địa chỉ Vite in trong Terminal, thường là [http://localhost:5173](
 
 ## Lưu game và cài đặt
 
+V1.9 đọc được bản lưu V1.0 ở chế độ Thường, giữ đảo chính và nhiệm vụ. Khi lưu lại, game ghi thêm chế độ, kỹ năng, bè, lưới, tiến độ hải trình, sự kiện, các lớp nhà và đợt tấn công. Muốn quay lại chơi bằng V1.0, hãy giữ riêng bản cũ trước khi ghi đè.
+
 - **Tiếp tục** mở bản lưu gần nhất. **Tải game** cho phép chọn một trong ba ô thủ công hoặc ô tự động. Nếu chưa có bản lưu, bạn có thể chọn **Chơi mới** hoặc nhập một tệp.
 - Trong game, nhấn **Esc** hoặc bấm nút tạm dừng, chọn **Lưu và tải game** rồi chọn ô. Game yêu cầu xác nhận trước khi ghi đè ô thủ công. Nếu đang mở bảng hoặc xây, **Esc** thoát thao tác đó trước.
 - **Tự động lưu** ghi vào ô riêng sau mỗi 30 giây chơi, khi ẩn trang và khi về menu chính. Nếu nhân vật chết, bản lưu còn sống trước đó vẫn được giữ. Khi game tạm dừng, đồng hồ, mùa vụ và chiến đấu đều dừng.
@@ -40,13 +60,13 @@ Mở địa chỉ Vite in trong Terminal, thường là [http://localhost:5173](
 
 ## Sổ tay sinh tồn
 
-Nhấn **H** hoặc bấm **Sổ tay** cạnh đồng hồ. Game tạm dừng trong lúc đọc. Chọn một trong 11 mục bằng chuột hoặc dùng phím mũi tên khi đang chọn mục. Hai nút ở góc dưới bên phải cũng cho phép lật trang. Nhấn **H**, **Esc** hoặc nút **✕** để quay lại. Lần mở tiếp theo, sổ nhớ mục vừa xem.
+Nhấn **H** hoặc bấm **Sổ tay** cạnh đồng hồ. Game tạm dừng trong lúc đọc. Chọn một trong 13 mục bằng chuột hoặc dùng phím mũi tên khi đang chọn mục. Hai nút ở góc dưới bên phải cũng cho phép lật trang. Nhấn **H**, **Esc** hoặc nút **✕** để quay lại. Lần mở tiếp theo, sổ nhớ mục vừa xem.
 
 Các mục **Điều khiển**, **Sinh tồn**, **Túi đồ**, **Chế tạo** và **Chiến đấu** luôn mở để bạn tra cứu. Chấm xanh trên sổ và bên cạnh tên mục báo có khám phá mới.
 
-- **Vật phẩm** ghi nhận 24 loại đồ khi bạn có chúng trong túi, kể cả đồ tự chế tạo hoặc nấu chín. Chọn một ô mờ để xem gợi ý. Ô đã mở cho biết công dụng, độ bền hoặc giới hạn mỗi chồng và số lượng đang mang.
-- **Sinh vật** ghi nhận thỏ, lợn rừng, sói, dơi hang và Hộ vệ đá khi chúng xuất hiện trong khung nhìn. Sau lần gặp đầu, bạn có thể xem tập tính, chỉ số theo ngày hiện tại và chiến lợi phẩm.
-- **Xây dựng** liệt kê bảy công trình. Số trước dấu gạch chéo là lượng vật liệu trong túi, số sau là lượng cần dùng.
+- **Vật phẩm** ghi nhận 31 loại đồ khi bạn có chúng trong túi, kể cả đồ tự chế tạo hoặc nấu chín. Chọn một ô mờ để xem gợi ý. Ô đã mở cho biết công dụng, độ bền hoặc giới hạn mỗi chồng và số lượng đang mang.
+- **Sinh vật** ghi nhận thỏ, lợn rừng, sói, sói đỏ, dơi hang và Hộ vệ đá khi chúng xuất hiện trong khung nhìn. Sau lần gặp đầu, bạn có thể xem tập tính, chỉ số theo ngày hiện tại và chiến lợi phẩm.
+- **Xây dựng** liệt kê 13 công trình. Số trước dấu gạch chéo là lượng vật liệu trong túi, số sau là lượng cần dùng.
 - **Bản đồ** hiển thị đảo, vị trí của bạn, trại và các công trình. Dùng nút sao chép ở chân sổ để lấy mã đảo, kể cả khi ván chơi đã kết thúc.
 - **Mẹo chơi** hướng dẫn tìm vật liệu, chừa lối ra cho căn cứ và chuẩn bị cho đêm đầu.
 
@@ -60,21 +80,28 @@ Dùng **WASD** hoặc **phím mũi tên** để di chuyển, giữ **Shift** đ�
 
 **Thử dựng rương đầu tiên** bằng cách đứng cạnh một cây và nhấn **E** ba lần để lấy 3 gỗ và 1 sợi cây. Nhấn **B** rồi **4**, chọn ô trống cạnh mình và nhấp chuột. Thoát bằng **Esc**, quay về phía rương và nhấn **E** để mở.
 
-| Phím khi xây | Công trình | Vật liệu          | Cách dùng sau khi thoát chế độ xây                                                              |
-| ------------ | ---------- | ----------------- | ----------------------------------------------------------------------------------------------- |
-| **1**        | Tường gỗ   | 2 gỗ              | Chặn người, thú và mũi tên                                                                      |
-| **2**        | Cổng gỗ    | 2 gỗ, 1 sợi cây   | Nhấn **E** để đóng hoặc mở. Để trống lối đi trước khi đóng                                      |
-| **3**        | Lửa trại   | 2 đá, 1 gỗ        | Dùng thêm 1 gỗ với **E** để nhóm lửa. Mỗi gỗ thêm tối đa 4 giờ cháy, giới hạn 14 giờ mỗi bếp    |
-| **4**        | Rương      | 3 gỗ, 1 sợi cây   | Nhấn **E** để mở 12 ô. Bấm vào đồ trong túi hoặc rương để chuyển cả chồng và giữ độ bền dụng cụ |
-| **5**        | Lều nghỉ   | 4 gỗ, 1 dây thừng | Nhấn **E** để hồi tối đa 35 năng lượng. Mỗi lần nghỉ tiêu hao 8 điểm no và 8 điểm nước          |
-| **6**        | Luống ngô  | 1 gỗ, 1 sợi cây   | Gieo 1 quả mọng. Tưới bằng 6 điểm nước hoặc chờ mưa. Sau 6 giờ thu 3 bắp ngô                    |
-| **7**        | Chuồng gà  | 3 gỗ, 2 sợi cây   | Cho gà ăn 1 bắp ngô. Sau 6 giờ, nhấn **E** để thu 2 trứng                                       |
+| Phím khi xây | Công trình        | Vật liệu          | Cách dùng sau khi thoát chế độ xây                                                              |
+| ------------ | ----------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| **1**        | Tường gỗ          | 2 gỗ              | Chặn người, thú và mũi tên                                                                      |
+| **2**        | Cổng gỗ           | 2 gỗ, 1 sợi cây   | Nhấn **E** để đóng hoặc mở. Để trống lối đi trước khi đóng                                      |
+| **3**        | Lửa trại          | 2 đá, 1 gỗ        | Dùng thêm 1 gỗ với **E** để nhóm lửa. Mỗi gỗ thêm tối đa 4 giờ cháy, giới hạn 14 giờ mỗi bếp    |
+| **4**        | Rương             | 3 gỗ, 1 sợi cây   | Nhấn **E** để mở 12 ô. Bấm vào đồ trong túi hoặc rương để chuyển cả chồng và giữ độ bền dụng cụ |
+| **5**        | Lều nghỉ          | 4 gỗ, 1 dây thừng | Nhấn **E** để hồi tối đa 35 năng lượng. Mỗi lần nghỉ tiêu hao 8 điểm no và 8 điểm nước          |
+| **6**        | Luống ngô         | 1 gỗ, 1 sợi cây   | Gieo 1 quả mọng. Tưới bằng 6 điểm nước hoặc chờ mưa. Sau 6 giờ thu 3 bắp ngô                    |
+| **7**        | Chuồng gà         | 3 gỗ, 2 sợi cây   | Cho gà ăn 1 bắp ngô. Sau 6 giờ, nhấn **E** để thu 2 trứng                                       |
+| **Tab → 1**  | Sàn gỗ            | 1 gỗ              | Đặt được trên đất trống hoặc dưới công trình                                                    |
+| **Tab → 2**  | Mái lá            | 1 gỗ, 1 sợi cây   | Cần có sàn. Giảm 25% đói khát và tránh gió bão khi đứng dưới mái                                |
+| **Tab → 3**  | Giường            | 3 gỗ, 2 sợi cây   | Mất 8 no và 8 nước để hồi 25 máu và 60 năng lượng                                               |
+| **Tab → 4**  | Bàn chế tạo       | 4 gỗ, 2 đá        | Nhấn **E** tiêu 1 đá để sửa 8 độ bền, hoặc đứng cạnh và mở **C** để chế đồ đặc biệt             |
+| **Tab → 5**  | Bẫy chông         | 2 gỗ, 1 đá        | Gây 32 sát thương khi thú dữ giẫm lên                                                           |
+| **Tab → 6**  | Tháp canh         | 5 gỗ, 3 đá        | Tự bắn thú dữ trong phạm vi 5 ô, mỗi phát gây 17 sát thương                                     |
+| **U**        | Nâng cấp hoặc sửa | 2 gỗ, 2 đá        | Tăng sức chịu đòn của tường, cổng, tháp hoặc tăng gấp đôi hiệu quả tháp, bẫy, bàn và giường     |
 
 Nhấn **E** để chăm sóc và thu hoạch. Luống và chuồng tiếp tục sản xuất khi bạn ở trong hang. Vạch cam báo cây cần tưới. Dấu chấm than vàng báo có thể thu hoạch. Cần thu hết trước khi tháo dỡ. Cầm ngô hoặc trứng rồi nhấn **F** để hồi 36 hoặc 42 điểm no.
 
 - Nhấn **B** hoặc bấm **Xây** để mở thanh công cụ. Di chuột để xem trước, nhấp hoặc nhấn **E** để xác nhận ở ô được tô sáng. Khi chuột ở ngoài bản đồ, **E** chọn ô trước mặt. Nhấn **B** hoặc **Esc** để thoát. Thời gian vẫn trôi khi xây.
 - Chọn đất hoặc cát trống trong phạm vi 3,5 ô và không bị vật cản che. Ô xanh cho phép đặt. Ô đỏ cho biết lý do bị chặn. Bạn có thể di chuyển trong khi chọn vị trí.
-- Nhấn **X** khi đang xây, rồi chọn công trình có viền vàng để tháo và thu hồi toàn bộ vật liệu xây. Củi đã thêm vào bếp sẽ mất. Cần lấy hết đồ trong rương và chừa đủ chỗ trong túi trước khi tháo. Trại ban đầu luôn được giữ lại.
+- Nhấn **X** khi đang xây, rồi chọn công trình có viền vàng để tháo và thu hồi vật liệu xây ban đầu. Tháo đồ đạc trước, sau đó đến mái và sàn. Vật liệu nâng cấp không được hoàn lại. Củi đã thêm vào bếp sẽ mất. Cần lấy hết đồ trong rương và chừa đủ chỗ trong túi trước khi tháo. Trại ban đầu luôn được giữ lại.
 - Mỗi bếp đang cháy đều chiếu sáng, giúp hồi năng lượng, xua sói và cho phép nướng thịt. Biểu tượng lửa cạnh đồng hồ hiển thị nhiên liệu của bếp gần nhất.
 
 ## Chiến đấu và săn thú
@@ -121,12 +148,17 @@ Nhấn **I** để mở túi hoặc **C** để xem công thức. Game tạm d�
 | Túi mở rộng     | 2 dây thừng, 2 gỗ             | Tăng lên 24 ô, một lần mỗi ván                          |
 | Kiếm sắt        | 3 quặng sắt, 1 gỗ, 1 than     | Chém nhiều mục tiêu, dùng được 48 nhát trúng            |
 | Đèn hiệu        | 3 tinh thể, 2 quặng sắt, 3 gỗ | Thắp ở trại ban đầu để hoàn thành hành trình            |
+| Cần câu         | 2 gỗ, 1 sợi cây               | Dùng 24 lần câu thành công                              |
+| Lưới cá         | 3 sợi cây                     | Có thể thu và thả lại                                   |
+| Bè gỗ           | 6 gỗ, 1 dây thừng             | Nhấn **V** để sử dụng và cất bè                         |
+| Thuốc biển      | 1 ngọc, 1 thảo dược           | Cần bàn và Nghệ nhân. Hồi 70 máu                        |
+| La bàn cổ       | 2 ngọc, 2 tinh thể            | Cần bàn và bản vẽ trong hang                            |
 
 Rìu và cuốc có độ bền 12 lần sử dụng. Rìu dùng chung độ bền cho chặt cây và chiến đấu. Khi chơi lại, bạn bắt đầu với túi cơ bản và một quả mọng.
 
 ## Khám phá đảo
 
-Mỗi ván mới tạo một đảo **128 × 128 ô**. Camera bám theo nhân vật trong khung nhìn 800 × 576 px và dừng ở biên bản đồ. Trại nằm gần tâm đảo. Đi về phía trái từ điểm xuất phát để tìm hồ nước.
+Mỗi ván mới tạo bản đồ **128 × 128 ô** gồm đảo chính và ba đảo nhỏ. Camera bám theo nhân vật trong khung nhìn 800 × 576 px và dừng ở biên bản đồ. Trại nằm gần tâm đảo. Đi về phía trái từ điểm xuất phát để tìm hồ nước.
 
 **Bốn vùng trên đảo** gồm đồng cỏ trung tâm, rừng thông phía bắc cho thêm sợi, rừng quả phía tây cho thêm quả mọng và đồi khô nhiều đá phía nam. Bạn mất nước nhanh hơn ở đồi khô. Trong hang, vỉa đỏ chứa sắt và vỉa xanh chứa tinh thể. Có thể khai thác bằng cuốc đá. Bạn chỉ có thể xây dựng ở mặt đảo.
 
@@ -151,6 +183,9 @@ Nhấn **M** để ẩn hoặc hiện bản đồ nhỏ. Chấm trắng đánh d
 | [`src/features/crafting/`](src/features/crafting/)       | Kiểm tra nguyên liệu, chỗ trống, nâng cấp túi và hiển thị công thức                                                                             |
 | [`src/features/building/`](src/features/building/)       | Kiểm tra vị trí, dựng và tháo công trình, vận hành cổng và lều, vẽ công trình và thanh công cụ                                                  |
 | [`src/features/save/`](src/features/save/)               | Đóng gói và kiểm tra bản lưu. [Menu](src/ui/menu/) quản lý các ô, nhập xuất tệp và cài đặt                                                      |
+| [`src/features/adventure/`](src/features/adventure/)     | Câu cá, đi bè, giao dịch, kho báu, nhật ký và sự kiện                                                                                           |
+| [`src/features/defense/`](src/features/defense/)         | Đột kích, trăng máu, công trình phòng thủ và hành vi phá thành                                                                                  |
+| [`src/features/skills/`](src/features/skills/)           | Kinh nghiệm, cấp độ, nhánh kỹ năng và điều kiện học                                                                                             |
 | [`src/features/farming/`](src/features/farming/)         | Gieo hạt, tưới, nuôi gà, tăng trưởng và thu hoạch                                                                                               |
 | [`src/features/environment/`](src/features/environment/) | Thời tiết theo mã đảo và vị trí các quần xã                                                                                                     |
 | [`src/features/progress/`](src/features/progress/)       | Nhiệm vụ, thành tựu và điều kiện phát tín hiệu cứu hộ                                                                                           |
@@ -189,6 +224,12 @@ Thời gian mọc lại của cây, bụi quả và thời gian chờ của các
 | `npm run check`        | Chạy lint, kiểm tra định dạng, kiểm thử và build như trên CI                                      |
 
 [GitHub Actions](.github/workflows/ci.yml) chạy `npm ci` và `npm run check` mỗi khi có push hoặc pull request. Sau khi thành công, có thể tải `dao-sinh-ton-offline` từ phần Artifacts của lần chạy và giải nén để chơi. Thư mục `dist/` được tạo tự động và nằm trong `.gitignore`.
+
+## Xuất bản trên GitHub Pages
+
+Mỗi lần push lên `main`, GitHub Actions tự động đưa nội dung `dist/` lên [trang chơi game](https://orangecii.github.io/survival_game/) sau khi kiểm tra thành công. Các nhánh khác và pull request chỉ chạy kiểm tra và tạo bản ngoại tuyến. Nếu kiểm tra thất bại, trang web tiếp tục phục vụ bản đã xuất bản gần nhất.
+
+Trong **Settings → Pages → Build and deployment**, nguồn xuất bản là **GitHub Actions**. Để triển khai lại, mở [quy trình trên GitHub](https://github.com/Orangecii/survival_game/actions/workflows/ci.yml), chọn **Run workflow** và nhánh `main`.
 
 ## Hai phiên bản theo lượt
 

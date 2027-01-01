@@ -6,7 +6,7 @@ import { context2D } from "../../../rendering/canvas";
 import { button, element } from "../../../ui/dom";
 import type { Point } from "../../../utils/math";
 import { itemIcon } from "../../inventory/ui/ItemIcon";
-import { buildingInFront, type BuildMode } from "../BuildingSystem";
+import { buildCost as materials, buildingInFront, type BuildMode } from "../BuildingSystem";
 import { drawBuilding } from "./BuildingRenderer";
 import "./building.css";
 
@@ -21,6 +21,7 @@ export function buildingIcon(kind: BuildMode) {
 }
 
 export function buildCost(cost: ItemAmounts, game: Game) {
+  if (game.mode === "sandbox") return "Miễn phí";
   const bag = game.player.inventory;
   return itemEntries(cost)
     .map(([id, n]) => {
@@ -39,7 +40,9 @@ export function createBuildingUI(
   const tools = element("build-tools");
   const equipment = element("equipment");
   const opener = button("open-build");
-  const modes: BuildMode[] = [...buildingKinds, "remove"];
+  const modes: BuildMode[] = [...buildingKinds, "upgrade", "remove"];
+  let second = false;
+  const next = button("next-build");
   let cursor: Point | null = null;
 
   const buttons = modes.map((kind, i) => {
@@ -47,8 +50,12 @@ export function createBuildingUI(
     const cost = document.createElement("small");
     const remove = kind === "remove";
     tool.dataset.build = kind;
-    tool.title = remove ? "Thu lại vật liệu" : Buildings[kind].info;
-    tool.innerHTML = `<kbd>${remove ? "X" : i + 1}</kbd><b>${remove ? "Tháo dỡ" : Buildings[kind].name}</b>`;
+    tool.title = remove
+      ? "Thu lại vật liệu"
+      : kind === "upgrade"
+        ? "Nâng cấp hoặc sửa chữa"
+        : Buildings[kind].info;
+    tool.innerHTML = `<kbd>${remove ? "X" : kind === "upgrade" ? "U" : (i % 7) + 1}</kbd><b>${remove ? "Tháo dỡ" : kind === "upgrade" ? "Nâng cấp" : Buildings[kind].name}</b>`;
     tool.prepend(buildingIcon(kind));
     tool.append(cost);
     tool.addEventListener("click", () => select(kind));
@@ -63,14 +70,24 @@ export function createBuildingUI(
     bar.hidden = !mode;
     equipment.hidden = !!mode;
     if (!mode) return;
-    buttons.forEach(({ tool, cost, kind }) => {
+    next.textContent = second ? "← Cơ bản (Tab)" : "Nhà & bẫy (Tab) →";
+    buttons.forEach(({ tool, cost, kind }, i) => {
+      const onSecondPage = i >= 7;
+      tool.hidden = kind !== "remove" && second !== onSecondPage;
       tool.setAttribute("aria-pressed", String(kind === mode));
-      cost.innerHTML = kind === "remove" ? "Thu vật liệu" : buildCost(Buildings[kind].cost, game);
+      cost.innerHTML =
+        kind === "remove"
+          ? game.mode === "sandbox"
+            ? "Dọn ô"
+            : "Thu vật liệu"
+          : buildCost(materials(kind), game);
     });
     element("build-info").textContent =
       mode === "remove"
-        ? "Nhấp hoặc nhấn E để thu hồi vật liệu · 1–7 để xây"
-        : "Nhấp hoặc nhấn E để đặt · 1–7 chọn · X tháo · Thời gian vẫn trôi";
+        ? "Nhấp hoặc nhấn E để tháo từng lớp"
+        : mode === "upgrade"
+          ? "Chọn công trình để nâng cấp hoặc sửa"
+          : "Nhấp hoặc E để đặt · U nâng cấp · X tháo";
   }
 
   function select(mode: BuildMode | null) {
@@ -82,6 +99,7 @@ export function createBuildingUI(
   }
   function toggle() {
     cursor = null;
+    second = false;
     select(getGame().building.mode ? null : buildingKinds[0]);
   }
 
@@ -99,7 +117,14 @@ export function createBuildingUI(
   }
   function selectTool(index: number) {
     if (index === -1) select("remove");
-    else if (buildingKinds[index]) select(buildingKinds[index]);
+    else if (index === -2) {
+      second = !second;
+      select(buildingKinds[second ? 7 : 0]);
+    } else if (index === -3) {
+      second = true;
+      select("upgrade");
+    } else if (index >= 0 && index < (second ? 6 : 7))
+      select(buildingKinds[index + (second ? 7 : 0)]);
   }
   canvas.addEventListener("pointermove", (e) => {
     if (getGame().building.mode) cursor = { x: e.clientX, y: e.clientY };
@@ -108,6 +133,7 @@ export function createBuildingUI(
     cursor = null;
   });
   opener.addEventListener("click", toggle);
+  next.addEventListener("click", () => selectTool(-2));
   button("close-build").addEventListener("click", toggle);
 
   function bindGame() {

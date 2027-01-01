@@ -196,3 +196,15 @@
     height: 12px;
   }
 }
+#build-tools button[hidden] {
+  display: none;
+}
+#build-bar #next-build {
+  color: #ffda98;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  #build-info {
+    display: none;
+  }
+}

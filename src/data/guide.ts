@@ -6,6 +6,8 @@ import { Weapons } from "./weapons";
 
 export const chapters = [
   { id: "controls", title: "Điều khiển" },
+  { id: "skills", title: "Kỹ năng" },
+  { id: "sea", title: "Hải trình" },
   { id: "journey", title: "Hành trình" },
   { id: "survival", title: "Sinh tồn" },
   { id: "inventory", title: "Túi đồ" },
@@ -27,6 +29,9 @@ export const controls = [
   ["Q", "Ăn quả trong túi"],
   ["F", "Dùng đồ đang cầm"],
   ["1–9", "Chọn ô nhanh"],
+  ["P", "Học kỹ năng"],
+  ["V", "Dùng hoặc cất bè"],
+  ["Tab / U", "Đổi trang xây / Nâng cấp"],
   ["N", "Xem nhiệm vụ"],
   ["Esc", "Tạm dừng và lưu"],
   ["I", "Mở túi đồ"],
@@ -169,6 +174,8 @@ export const notes = {
 export const dodgeTip = `Nhấn K để né vòng cam. Có thể đánh ngắt đòn của thú, trừ Hộ vệ đá. Né tốn ${CombatConfig.dodgeCost} năng lượng và hồi sau ${CombatConfig.dodgeCooldown.toLocaleString("vi-VN")} giây.`;
 
 export const animalNotes = {
+  raider:
+    "Đột kích từ đêm 2. Sói đỏ phá tường, cổng đóng và tháp. Đêm thứ 7 và mỗi 7 đêm sau đó có ba đợt.",
   bat: "Bay nhanh qua các buồng hang. Né rồi phản công khi nó dừng lại.",
   guardian: "Bảo vệ phòng phía đông. Né khỏi vòng chấn động, đòn đánh không ngắt được cú đập.",
   rabbit: "Bỏ chạy khi bạn đến gần. Dùng cung để săn từ xa.",
@@ -177,6 +184,13 @@ export const animalNotes = {
 } satisfies Record<AnimalKind, string>;
 
 export const itemClues: Record<ItemId, string> = {
+  rod: "Bện sợi cây lên thân gỗ.",
+  net: "Bện 3 sợi cây.",
+  raft: "Ghép gỗ và dây thừng.",
+  fish: "Thả câu hoặc lưới ở mép nước.",
+  pearl: "Tìm đốm sáng ngoài khơi.",
+  tonic: "Học kỹ năng Nghệ nhân.",
+  relic: "Bí mật sau cánh cửa đá.",
   corn: "Gieo quả mọng trong luống và tưới nước.",
   egg: "Cho gà ăn ngô rồi đợi 6 giờ.",
   iron: "Cầm cuốc đá tìm vỉa đỏ trong hang.",
@@ -204,6 +218,7 @@ export const itemClues: Record<ItemId, string> = {
 };
 
 export const animalClues: Record<AnimalKind, string> = {
+  raider: "Kẻ tấn công trong những đêm đột kích.",
   bat: "Dõi theo những đôi cánh trong hang tối.",
   guardian: "Đi sâu về phía đông trong hang. Cẩn thận với mặt đất rung chuyển.",
   rabbit: "Tìm một con vật nhỏ hay bỏ chạy trên đồng cỏ ban ngày.",

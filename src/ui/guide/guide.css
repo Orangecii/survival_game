@@ -722,3 +722,40 @@
 #guide .field-items button {
   min-height: 47px;
 }
+.skill-columns {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  margin: 16px 0;
+}
+#guide .skill-columns button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  line-height: 1.45;
+  margin-top: 8px;
+  padding: 10px;
+  min-height: 110px;
+  border-radius: 10px;
+  border: 1px solid #9c682d;
+  background: #473724;
+  color: #ffde97;
+  cursor: pointer;
+  font-size: 13px;
+}
+.skill-columns strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+#guide .skill-columns button:disabled {
+  background: #594d3210;
+  color: #b4c1cf;
+  border-color: #45566a;
+  cursor: default;
+}
+#guide .skill-columns button.learned {
+  color: #a2f5d3;
+  background: #1a413b;
+  border-color: #659870;
+}

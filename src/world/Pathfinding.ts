@@ -10,7 +10,7 @@ interface PathNode extends Point {
 }
 
 // A* theo bốn hướng. Giới hạn số ô xét mỗi lần nếu bị hồ hoặc lửa chặn.
-export function findPath(world: World, from: Point, to: Point, avoidFire = false) {
+export function findPath(world: World, from: Point, to: Point, avoidFire = false, siege = false) {
   const cell = (p: number) => Math.floor(p / Config.tileSize);
   const tx = cell(to.x),
     ty = cell(to.y);
@@ -40,8 +40,11 @@ export function findPath(world: World, from: Point, to: Point, avoidFire = false
     for (const [dx, dy] of steps) {
       const x = current.x + dx,
         y = current.y + dy;
-      const cost = current.cost + 1;
-      if (world.isSolid(x, y) || cost >= (costs.get(key(x, y)) ?? Infinity)) continue;
+      const s = siege ? world.structureAt(x, y) : undefined;
+      const breach =
+        s && (s.kind === "wall" || s.kind === "tower" || (s.kind === "gate" && !s.open));
+      const cost = current.cost + (breach ? 6 : 1);
+      if ((!breach && world.isSolid(x, y)) || cost >= (costs.get(key(x, y)) ?? Infinity)) continue;
       if (
         avoidFire &&
         world.distanceToFire({ x: tileCenter(x), y: tileCenter(y) }) < Config.safeRadius

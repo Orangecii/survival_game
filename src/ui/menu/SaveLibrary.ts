@@ -4,7 +4,14 @@ import { encodeGame, saveInfo } from "../../features/save/SaveGame";
 export const places = ["auto", "1", "2", "3"] as const;
 export type Place = (typeof places)[number];
 export const prefix = "survival-game.v1.";
-export const defaults = { autosave: true, map: true, weather: true, tracker: true };
+export const defaults = {
+  autosave: true,
+  map: true,
+  weather: true,
+  tracker: true,
+  sfx: true,
+  music: true,
+};
 export type Preferences = typeof defaults;
 export function preferences() {
   const values = { ...defaults };

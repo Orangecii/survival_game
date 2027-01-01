@@ -1,5 +1,6 @@
 import { WorldConfig as Config } from "../config/world.config";
-import type { Fire, Structure } from "../features/building/Structure";
+import { addIslands } from "./Islands";
+import type { Fire, Structure, Floor } from "../features/building/Structure";
 import type { Point } from "../utils/math";
 import { Tile, tileCenter, type TileState } from "./Tile";
 import { generateCavern } from "./Cavern";
@@ -14,6 +15,20 @@ export class World {
     fuel: Config.maxFuel,
   };
   readonly fires = new Set<Fire>([this.camp]);
+  readonly floors = new Map<number, Floor>();
+  floorAt(x: number, y: number) {
+    return this.floors.get(y * Config.columns + x);
+  }
+  sheltered(p: Point) {
+    return !!this.floorAt(Math.floor(p.x / Config.tileSize), Math.floor(p.y / Config.tileSize))
+      ?.roof;
+  }
+  onWater(p: Point) {
+    return (
+      this.tiles[Math.floor(p.y / Config.tileSize)]?.[Math.floor(p.x / Config.tileSize)]?.type ===
+      Tile.WATER
+    );
+  }
   readonly structures = new Map<number, Structure>();
   readonly tiles: TileState[][];
   readonly changingTiles = new Set<TileState>();
@@ -25,6 +40,7 @@ export class World {
   ) {
     this.seed = seed >>> 0;
     this.tiles = cave ? generateCavern(this.seed) : generateIsland(this.seed);
+    if (!cave) addIslands(this.tiles);
     if (cave) {
       this.fires.clear();
       this.fuel = 0;
@@ -90,7 +106,7 @@ export class World {
   }
 
   // Cho phép tương tác với chính ô đích, nhưng không xuyên qua ô chắn phía trước.
-  canReach(entity: Point, column: number, row: number) {
+  canReach(entity: Point, column: number, row: number, sailing = false) {
     const dx = tileCenter(column) - entity.x,
       dy = tileCenter(row) - entity.y;
     const steps = Math.ceil(Math.hypot(dx, dy) / 4);
@@ -101,58 +117,65 @@ export class World {
       const y = Math.floor((entity.y + (dy * i) / steps) / Config.tileSize);
       if (x === lastX && y === lastY) continue;
       // Không luồn chéo qua góc kín giữa hai ô chắn.
-      if (x !== lastX && y !== lastY && this.isSolid(x, lastY) && this.isSolid(lastX, y))
+      if (
+        x !== lastX &&
+        y !== lastY &&
+        this.isSolid(x, lastY, sailing) &&
+        this.isSolid(lastX, y, sailing)
+      )
         return false;
       if (x === column && y === row) return true;
-      if (this.isSolid(x, y)) return false;
+      if (this.isSolid(x, y, sailing)) return false;
       lastX = x;
       lastY = y;
     }
     return true;
   }
 
-  isSolid(x: number, y: number) {
+  isSolid(x: number, y: number, sailing = false) {
     const tile = this.tiles[y]?.[x];
     if (!tile) return true;
     const structure = this.structureAt(x, y);
-    if (structure) return structure.kind !== "gate" || !structure.open;
+    if (structure)
+      return structure.kind !== "trap" && (structure.kind !== "gate" || !structure.open);
+    if (tile.type === Tile.ISLE || (sailing && tile.type === Tile.WATER)) return false;
     if (tile.type === Tile.TREE) return tile.active;
     return tile.type !== Tile.GRASS && tile.type !== Tile.SAND;
   }
 
-  blocked(x: number, y: number, half: number) {
+  blocked(x: number, y: number, half: number, sailing = false) {
     const left = Math.floor((x - half) / Config.tileSize);
     const right = Math.floor((x + half) / Config.tileSize);
     const top = Math.floor((y - half) / Config.tileSize);
     const bottom = Math.floor((y + half) / Config.tileSize);
     return (
-      this.isSolid(left, top) ||
-      this.isSolid(right, top) ||
-      this.isSolid(left, bottom) ||
-      this.isSolid(right, bottom)
+      this.isSolid(left, top, sailing) ||
+      this.isSolid(right, top, sailing) ||
+      this.isSolid(left, bottom, sailing) ||
+      this.isSolid(right, bottom, sailing)
     );
   }
 
   // Kiểm tra dọc đường đi để không đánh hoặc chạy xuyên vật cản.
-  clearPath(from: Point, to: Point, half = 1, avoidFire = false) {
+  clearPath(from: Point, to: Point, half = 1, avoidFire = false, overWater = false) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const steps = Math.ceil(Math.hypot(dx, dy) / 4);
     for (let i = 1; i <= steps; i++) {
       const x = from.x + (dx * i) / steps,
         y = from.y + (dy * i) / steps;
-      if (this.blocked(x, y, half)) return false;
+      if (this.blocked(x, y, half, overWater)) return false;
       if (avoidFire && this.distanceToFire({ x, y }) < Config.safeRadius) return false;
     }
     return true;
   }
 
-  move(entity: Point, dx: number, dy: number, half: number) {
+  move(entity: Point, dx: number, dy: number, half: number, sailing = false) {
     // Kiểm tra riêng từng trục để nhân vật trượt dọc theo vật cản.
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 12));
     for (let i = 0; i < steps; i++) {
-      if (!this.blocked(entity.x + dx / steps, entity.y, half)) entity.x += dx / steps;
-      if (!this.blocked(entity.x, entity.y + dy / steps, half)) entity.y += dy / steps;
+      if (!this.blocked(entity.x + dx / steps, entity.y, half, sailing)) entity.x += dx / steps;
+      if (!this.blocked(entity.x, entity.y + dy / steps, half, sailing)) entity.y += dy / steps;
     }
   }
 

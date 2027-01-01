@@ -80,7 +80,7 @@ export function createInventoryUI(initialGame: Game) {
         chest.slots.filter(Boolean).length + " / " + chest.slots.length + " ô";
     } else {
       showDetails();
-      showRecipes(recipes, bag);
+      showRecipes(recipes, game);
     }
     note.textContent = message;
 

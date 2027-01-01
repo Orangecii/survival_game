@@ -1,4 +1,5 @@
 import { quests } from "../../features/progress/Progress";
+import { modeIds, modes, type Mode } from "../../data/modes";
 import type { Game } from "../../core/Game";
 import { decodeGame, encodeGame, maxSaveBytes, saveInfo } from "../../features/save/SaveGame";
 import { button, clickedButton, dialog, element } from "../dom";
@@ -14,6 +15,8 @@ import {
 import "./menu.css";
 
 const labels = {
+  sfx: ["Hiệu ứng âm thanh", "Bước chân, dụng cụ, mưa và tiếng sói."],
+  music: ["Nhạc nền", "Giai điệu thay đổi theo ngày và đêm."],
   map: ["Bản đồ nhỏ", "Hiện vị trí và các mốc trên đảo. Phím M để đổi nhanh."],
   tracker: ["Theo dõi nhiệm vụ", "Hiển thị mục tiêu hiện tại trên màn hình."],
   weather: ["Hiệu ứng thời tiết", "Hiện mưa, lớp sương và ánh nắng trên đảo."],
@@ -31,8 +34,8 @@ function download(raw: string) {
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-type Page = "home" | "pause" | "settings" | "saves" | "confirm" | "victory";
-export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
+type Page = "mode" | "home" | "pause" | "settings" | "saves" | "confirm" | "victory";
+export function createMenu(getGame: () => Game, begin: (game?: Game, mode?: Mode) => void) {
   const panel = dialog("menu"),
     body = element("menu-body"),
     note = element("menu-note");
@@ -45,10 +48,18 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
     won = false;
   let previous: Page = "home",
     accept: () => void;
+  let mode: Mode = "normal";
+  function chooseMode() {
+    show(
+      "mode",
+      "Chọn chế độ",
+      `<div class="menu-stack">${modeIds.map((id) => action("mode-" + id, modes[id].name + "<small>" + modes[id].info + "</small>", id === "normal")).join("")}${action("back", "Quay lại")}</div>`,
+    );
+  }
   function start(raw?: string) {
     try {
       const loaded = raw ? decodeGame(raw, getGame().discoveries) : undefined;
-      begin(loaded);
+      begin(loaded, mode);
       playing = true;
       won = getGame().progress.won;
       library.seconds = 0;
@@ -71,7 +82,9 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
     body
-      .querySelector<HTMLButtonElement>(".primary:enabled,button:enabled")
+      .querySelector<HTMLButtonElement>(
+        page === "mode" ? "#mode-normal" : ".primary:enabled,button:enabled",
+      )
       ?.focus({ preventScroll: true });
   }
   function confirmChoice(title: string, description: string, label: string, fn: () => void) {
@@ -91,7 +104,7 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
       "Đảo <span>sinh tồn</span>",
       `
      <div class="menu-stack">
-     ${latest ? action("play-continue", `Tiếp tục <small>Ngày ${latest.day} · Đảo ${latest.seed}</small>`, true) : ""}
+     ${latest ? action("play-continue", `Tiếp tục <small>${modes[latest.mode].name} · Ngày ${latest.day} · Đảo ${latest.seed}</small>`, true) : ""}
      ${action("play-new", "Chơi mới", !latest)}
      ${action("open-saves", "Tải game")}
      ${action("settings", "Cài đặt")}
@@ -105,7 +118,7 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
       "pause",
       game.dead ? "Ván đã kết thúc" : "Tạm dừng",
       `
-   <p>Ngày ${game.day} · Đảo ${game.world.seed} · ${game.progress.done.size}/${quests.length} nhiệm vụ</p>
+   <p>${game.rules.name} · Ngày ${game.day} · Đảo ${game.world.seed} · ${game.progress.done.size}/${quests.length} nhiệm vụ</p>
    <div class="menu-stack">
     ${game.dead ? action("play-new", "Chơi lại", true) : action("resume", "Tiếp tục", true)}
     ${action("open-saves", game.dead ? "Tải game" : "Lưu và tải game")}
@@ -131,7 +144,7 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
         const slot = readSlot(place);
         const current = slot.status === "ok";
         const detail = current
-          ? `Ngày ${slot.day} · Đảo ${slot.seed}<small>${new Date(slot.savedAt).toLocaleString("vi-VN")}</small>`
+          ? `${modes[slot.mode].name} · Ngày ${slot.day} · Đảo ${slot.seed}<small>${new Date(slot.savedAt).toLocaleString("vi-VN")}</small>`
           : slot.status === "empty"
             ? "Ô trống"
             : "Không đọc được ô lưu";
@@ -152,6 +165,7 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
   function back() {
     if (page === "home") return;
     if (page === "confirm") {
+      if (previous === "mode") return chooseMode();
       if (previous === "saves") return saves();
       if (previous === "home") return home();
       return pause();
@@ -161,11 +175,11 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
     else home();
   }
   function requestLoad(raw: string, imported = false) {
-    const { day, seed } = saveInfo(raw);
+    const { day, seed, mode: savedMode } = saveInfo(raw);
     if (imported || (playing && !getGame().dead)) {
       confirmChoice(
         "Mở bản lưu?",
-        `Ngày ${day} · Đảo ${seed}. ${playing ? "Tiến trình chưa lưu sẽ mất. " : ""}Các ô thủ công vẫn được giữ.${imported ? " Vào menu lưu để giữ tệp này trong một ô." : ""}`,
+        `${modes[savedMode].name} · Ngày ${day} · Đảo ${seed}. ${playing ? "Tiến trình chưa lưu sẽ mất. " : ""}Các ô thủ công vẫn được giữ.${imported ? " Vào menu lưu để giữ tệp này trong một ô." : ""}`,
         "Vào đảo",
         () => start(raw),
       );
@@ -210,16 +224,21 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
   body.addEventListener("click", (event) => {
     const id = clickedButton(event)?.id;
     if (!id) return;
+    const chosen = modeIds.find((k) => "mode-" + k === id);
+    if (chosen) {
+      mode = chosen;
+      if (readSlot("auto").status === "ok" && options.autosave)
+        return confirmChoice(
+          "Chơi ván mới?",
+          "Lần tự lưu tiếp theo sẽ thay thế ô tự động. Các ô thủ công vẫn được giữ.",
+          "Chơi mới",
+          () => start(),
+        );
+      return start();
+    }
     switch (id) {
       case "play-new":
-        if (readSlot("auto").status === "ok" && options.autosave)
-          return confirmChoice(
-            "Chơi ván mới?",
-            "Lần tự lưu tiếp theo sẽ thay thế ô tự động. Các ô thủ công vẫn được giữ.",
-            "Chơi mới",
-            () => start(),
-          );
-        return start();
+        return chooseMode();
       case "play-continue": {
         const slot = newest();
         if (slot) start(slot.raw);
@@ -296,8 +315,8 @@ export function createMenu(getGame: () => Game, begin: (game?: Game) => void) {
       flush();
       show(
         "victory",
-        "Đã có hồi âm!",
-        `<p>Đội cứu hộ nhìn thấy ánh đèn trên đảo. Bạn đã hoàn thành cả ${quests.length} nhiệm vụ vào ngày thứ ${getGame().day}.</p>
+        getGame().voyage.ending ? "Ba hòn đảo, một đường về" : "Đã có hồi âm!",
+        `<p>${getGame().voyage.ending ? "La bàn mở lối qua màn sương. Mai, An và Lâm cùng bạn lên tàu về nhà." : "Đội cứu hộ nhìn thấy ánh đèn trên đảo."} Bạn đã hoàn thành cả ${quests.length} nhiệm vụ vào ngày thứ ${getGame().day}.</p>
      <div class="menu-stack">${action("resume", "Tiếp tục trên đảo", true)}${action("open-saves", "Lưu và tải game")}</div>`,
       );
     }

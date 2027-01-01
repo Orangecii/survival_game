@@ -48,7 +48,7 @@ test("Khôi phục đúng cây chặt dở, tài nguyên, túi mở rộng, đ�
   game.combat.dodgeCooldown = 1;
   w.update(8, 2);
   const raw = encodeGame(game, 1234);
-  expect(saveInfo(raw)).toEqual({ seed: 42, savedAt: 1234, day: 2 });
+  expect(saveInfo(raw)).toEqual({ seed: 42, savedAt: 1234, day: 2, mode: "normal" });
   const loaded = decodeGame(raw);
   expect(encodeGame(loaded, 1234)).toEqual(raw);
   expect(loaded.player.inventory.held?.durability).toBe(11);
@@ -101,7 +101,7 @@ test("Từ chối tệp lỗi, phiên bản lạ, ô sai, vị trí bị chặn 
     raw = encodeGame(g);
   expect(() => decodeGame("{")).toThrow();
   for (const patch of [
-    { version: 2 },
+    { version: 999 },
     { seed: -1 },
     { player: { ...JSON.parse(raw).player, x: -1 } },
     { player: { ...JSON.parse(raw).player, x: 0, y: 0 } },

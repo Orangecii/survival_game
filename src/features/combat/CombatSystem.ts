@@ -37,6 +37,9 @@ export class CombatSystem {
   drops: Drop[] = [];
   popups: Popup[] = [];
 
+  dodgeDelay(game: Game) {
+    return CombatConfig.dodgeCooldown * (game.skills.has("agile") ? 0.6 : 1);
+  }
   dodge(game: Game, movement: Point) {
     if (game.dead || game.paused || this.dodgeCooldown > 0) return;
     const p = game.player;
@@ -46,7 +49,7 @@ export class CombatSystem {
     if (length) p.dir = { x: movement.x / length, y: movement.y / length };
     p.energy -= CombatConfig.dodgeCost;
     this.dashing = CombatConfig.dodgeDuration;
-    this.dodgeCooldown = CombatConfig.dodgeCooldown;
+    this.dodgeCooldown = this.dodgeDelay(game);
   }
 
   attack(game: Game, aim?: Point) {
@@ -70,6 +73,7 @@ export class CombatSystem {
       if (length) player.dir = { x: dx / length, y: dy / length };
     }
     const dir = player.dir;
+    game.sound.emit("swing");
     this.cooldown = this.delay = weapon.delay;
     player.energy -= weapon.energy;
     this.swing = { x: dir.x, y: dir.y, id, time: CombatConfig.swingDuration };
@@ -80,11 +84,14 @@ export class CombatSystem {
       if (!hits.length) return;
       for (const victim of hits) this.damage(game, victim, weapon.damage, dir.x, dir.y);
     }
-    if (id !== "fist" && bag.wearTool()) game.say(Items[id].name + " đã hỏng.", "#ffbf78");
+    if (id !== "fist" && game.skills.shouldWear() && bag.wearTool())
+      game.say(Items[id].name + " đã hỏng.", "#ffbf78");
   }
 
-  damage(game: Game, animal: Animal, amount: number, dx: number, dy: number) {
+  damage(game: Game, animal: Animal, amount: number, dx: number, dy: number, weapon = true) {
     if (animal.hp <= 0) return;
+    if (weapon && game.skills.has("power")) amount = Math.round(amount * 1.25);
+    if (weapon && game.skills.has("critical") && Math.random() < 0.2) amount *= 2;
     animal.hp = Math.max(0, animal.hp - amount);
     animal.alert = 6;
     animal.hit = 0.16;
@@ -100,6 +107,8 @@ export class CombatSystem {
       if (animal.kind !== "guardian") game.world.move(animal, dx * 13, dy * 13, animal.half);
       return;
     }
+    game.skills.gain(game, animal.kind === "guardian" ? 40 : 12);
+    if (animal.kind === "raider") game.defense.remaining = Math.max(0, game.defense.remaining - 1);
     if (++game.progress.kills >= 5) game.progress.award(game, "hunter");
     if (animal.kind === "guardian") game.progress.mark(game, "guardian");
     this.drops.push({ x: animal.x, y: animal.y, loot: animal.loot });
@@ -107,18 +116,20 @@ export class CombatSystem {
   }
 
   bite(game: Game, animal: Animal) {
-    if (this.dashing > 0 || this.hurt > 0) return;
+    if (game.mode === "sandbox" || this.dashing > 0 || this.hurt > 0) return;
     const p = game.player;
     const bag = p.inventory;
     const armor = bag.slots.findIndex((s) => s?.id === "armor");
-    const damage = Math.round(animal.attack * (armor >= 0 ? 1 - CombatConfig.armorReduction : 1));
+    const damage = Math.round(
+      game.rules.damage * animal.attack * (armor >= 0 ? 1 - CombatConfig.armorReduction : 1),
+    );
     const broken = armor >= 0 && bag.wearTool(armor);
     this.hurt = CombatConfig.damageCooldown;
     p.hp -= damage;
     const dx = p.x - animal.x,
       dy = p.y - animal.y;
     const length = Math.hypot(dx, dy) || 1;
-    game.world.move(p, (dx / length) * 25, (dy / length) * 25, Config.playerHalfSize);
+    game.world.move(p, (dx / length) * 25, (dy / length) * 25, Config.playerHalfSize, p.sailing);
     game.say(
       animal.name + " tấn công! −" + damage + " máu" + (broken ? " · Giáp đã hỏng." : ""),
       "#ff9696",
@@ -141,7 +152,7 @@ export class CombatSystem {
       arrow.y += step * arrow.dy;
       arrow.range -= step;
       travel -= step;
-      if (game.world.blocked(arrow.x, arrow.y, 1)) return false;
+      if (game.world.blocked(arrow.x, arrow.y, 1, true)) return false;
       const victim = game.enemies.animals.find(
         (a) => a.hp > 0 && Math.hypot(a.x - arrow.x, a.y - arrow.y) <= a.half + 4,
       );

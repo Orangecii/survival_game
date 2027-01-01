@@ -18,7 +18,7 @@ export function approach(
   const direct = straight(goal);
   if (!direct) {
     if (animal.repath <= 0) {
-      animal.path = findPath(world, animal, goal, avoidFire);
+      animal.path = findPath(world, animal, goal, avoidFire, animal.kind === "raider");
       animal.repath = 0.45;
     }
     const path = animal.path;

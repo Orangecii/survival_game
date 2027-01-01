@@ -14,7 +14,12 @@ import { growTime } from "../farming/Farming";
 import type { Slot } from "../inventory/Inventory";
 import { quests } from "../progress/Progress";
 
-const version = 1;
+import { modeIds } from "../../data/modes";
+import { talents } from "../skills/Skills";
+import { incidentIds } from "../adventure/Events";
+import { islands, treasures, landmark } from "../../world/Islands";
+import { maxIntegrity } from "../building/Structure";
+const version = 2;
 export const maxSaveBytes = 2_000_000;
 const mapSize = Config.columns * Config.rows;
 function snapshot({ world, enemies, combat }: Area) {
@@ -57,6 +62,7 @@ function snapshot({ world, enemies, combat }: Area) {
     }));
   const { cooldown, dodgeCooldown, delay, dashing, hurt, arrows, drops, swing } = combat;
   return {
+    floors: [...world.floors.values()],
     fuel: world.fuel,
     changes,
     structures,
@@ -73,6 +79,16 @@ export function encodeGame(game: Game, savedAt = Date.now()) {
     version,
     savedAt,
     seed: game.surface.world.seed,
+    mode: game.mode,
+    skills: { xp: game.skills.xp, uses: game.skills.uses, learned: [...game.skills.learned] },
+    voyage: game.voyage,
+    events: game.events,
+    defense: {
+      night: game.defense.night,
+      wave: game.defense.wave,
+      remaining: game.defense.remaining,
+      rewarded: game.defense.rewarded,
+    },
     time: game.time,
     clock: game.clock,
     player: {
@@ -80,6 +96,7 @@ export function encodeGame(game: Game, savedAt = Date.now()) {
       y: p.y,
       dir: p.dir,
       walk: p.walk,
+      sailing: p.sailing,
       drinkCooldown: Math.max(0, p.drinkCooldown),
       hp: p.hp,
       hunger: p.hunger,
@@ -155,7 +172,19 @@ function slots(raw: unknown, chest = false): (Slot | null)[] {
   });
 }
 
-function readArea(area: Area, raw: unknown) {
+function flag(v: unknown) {
+  check(typeof v === "boolean");
+  return v;
+}
+function cell(raw: unknown) {
+  const v = object(raw);
+  return { x: integer(v.x, Config.columns - 1), y: integer(v.y, Config.rows - 1) };
+}
+function land(world: World, x: number, y: number) {
+  const t = world.tiles[y][x].type;
+  return (t === Tile.GRASS || t === Tile.SAND || t === Tile.ISLE) && !landmark(x, y);
+}
+function readArea(area: Area, raw: unknown, legacy: boolean) {
   const { world, enemies, combat } = area;
   const data = object(raw);
   world.fuel = number(data.fuel, Config.maxFuel);
@@ -177,13 +206,23 @@ function readArea(area: Area, raw: unknown) {
     tile.shake = number(t.shake, 1);
     if (!tile.active || tile.shake) world.changingTiles.add(tile);
   }
+  if (!legacy)
+    for (const entry of list(data.floors, world.cave ? 0 : mapSize)) {
+      const { x, y } = cell(entry);
+      check(land(world, x, y) && !world.floorAt(x, y));
+      world.floors.set(y * Config.columns + x, { x, y, roof: flag(object(entry).roof) });
+    }
   for (const row of list(data.structures, world.cave ? 0 : mapSize)) {
     const v = object(row),
       x = integer(v.x, Config.columns - 1),
       y = integer(v.y, Config.rows - 1);
-    const type = world.tiles[y][x].type;
-    check((type === Tile.GRASS || type === Tile.SAND) && !world.structureAt(x, y));
+    check(land(world, x, y) && !world.structureAt(x, y));
     const s = createStructure(choice(v.kind, buildingKinds), x, y);
+    if (!legacy && s.kind !== "chest" && s.kind !== "fire") {
+      s.level = integer(v.level, 2, 1);
+      s.hp = number(v.hp, maxIntegrity(s.level), 1);
+      s.cooldown = number(v.cooldown, 5);
+    }
     if (s.kind === "gate") {
       check(typeof v.open === "boolean");
       s.open = v.open;
@@ -248,27 +287,80 @@ function readArea(area: Area, raw: unknown) {
 function parse(raw: string) {
   check(raw.length <= maxSaveBytes);
   const data = object(JSON.parse(raw));
-  check(data.version === version);
+  check(data.version === version || data.version === 1);
   const seed = integer(data.seed, 0xffffffff),
     time = number(data.time),
     savedAt = integer(data.savedAt, 8640000000000000);
-  return { data, seed, time, savedAt };
+  const mode = data.version === 1 ? "normal" : choice(data.mode, modeIds);
+  return { data, seed, time, savedAt, mode };
 }
 export function saveInfo(raw: string) {
-  const { seed, time, savedAt } = parse(raw);
-  return { seed, day: Math.floor(time / 24) + 1, savedAt };
+  const { seed, time, savedAt, mode } = parse(raw);
+  return { seed, day: Math.floor(time / 24) + 1, savedAt, mode };
+}
+
+function readAdventure(g: Game, data: Record<string, unknown>) {
+  const s = object(data.skills),
+    v = object(data.voyage),
+    e = object(data.events),
+    d = object(data.defense);
+  g.skills.xp = integer(s.xp, 1e9);
+  g.skills.uses = integer(s.uses, 1e9);
+  for (const id of list(s.learned, talents.length)) check(g.skills.learn(choice(id, talents)));
+  function indices(value: unknown, count: number) {
+    const ids = list(value, count).map((n) => integer(n, count - 1));
+    check(ids.length === new Set(ids).size);
+    return ids;
+  }
+  g.voyage.found = indices(v.found, treasures.length);
+  g.voyage.fragments = indices(v.fragments, islands.length);
+  g.voyage.opened = flag(v.opened);
+  g.voyage.ending = flag(v.ending);
+  check(!g.voyage.opened || g.voyage.fragments.length === islands.length);
+  check(!g.voyage.ending || g.progress.won);
+  function fishing(entry: unknown, max: number) {
+    const { x, y } = cell(entry);
+    check(g.surface.world.tiles[y][x].type === Tile.WATER);
+    return { x, y, ready: number(object(entry).ready, max) };
+  }
+  g.voyage.nets = list(v.nets, mapSize).map((n) => fishing(n, g.time + 4));
+  check(
+    new Set(g.voyage.nets.map((n) => n.y * Config.columns + n.x)).size === g.voyage.nets.length,
+  );
+  if (v.cast !== null) {
+    check(!g.world.cave);
+    g.voyage.cast = fishing(v.cast, g.clock + 3);
+  }
+  g.defense.night = integer(d.night, g.day);
+  g.defense.wave = integer(d.wave, 3);
+  g.defense.remaining = integer(d.remaining, 64);
+  g.defense.rewarded = flag(d.rewarded);
+  g.events.day = integer(e.day, g.day);
+  g.events.kind = e.kind === null ? null : choice(e.kind, incidentIds);
+  g.events.next = number(e.next);
+  g.events.end = number(e.end);
+  const fire = g.events.kind === "fire";
+  g.events.spots = list(
+    e.spots,
+    fire ? 3 : g.events.kind === null || g.events.kind === "storm" ? 0 : 1,
+  ).map((entry) => {
+    const { x, y } = cell(entry);
+    check(g.surface.world.tiles[y][x].type === (fire ? Tile.TREE : Tile.WATER));
+    return { x, y };
+  });
 }
 
 export function decodeGame(raw: string, shared?: Discoveries) {
-  const { data, seed, time } = parse(raw);
+  const { data, seed, time, mode } = parse(raw);
   const book = new Discoveries(data.book);
-  const game = new Game(seed, shared ?? book);
+  const legacy = data.version === 1;
+  const game = new Game(seed, shared ?? book, mode);
   game.time = time;
   game.clock = number(data.clock);
-  readArea(game.surface, data.surface);
+  readArea(game.surface, data.surface, legacy);
   if (data.cavern !== null) {
     game.cavern = new Area(new World(seed, true));
-    readArea(game.cavern, data.cavern);
+    readArea(game.cavern, data.cavern, legacy);
   }
   if (data.returnPoint !== null) {
     check(game.cavern);
@@ -279,7 +371,9 @@ export function decodeGame(raw: string, shared?: Discoveries) {
   const p = game.player,
     player = object(data.player);
   const pos = point(player);
-  check(!game.world.blocked(pos.x, pos.y, Config.playerHalfSize));
+  p.sailing = !legacy && flag(player.sailing);
+  check(!p.sailing || !game.world.cave);
+  check(!game.world.blocked(pos.x, pos.y, Config.playerHalfSize, p.sailing));
   p.x = pos.x;
   p.y = pos.y;
   p.dir = direction(player.dir);
@@ -301,6 +395,7 @@ export function decodeGame(raw: string, shared?: Discoveries) {
       ),
     );
   check(!game.progress.won || game.progress.done.size === quests.length);
+  if (!legacy) readAdventure(game, data);
   book.recordInventory(p.inventory);
   shared?.merge(book);
   game.say("Đã khôi phục ván chơi.", "#a7ed97");

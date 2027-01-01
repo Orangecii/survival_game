@@ -12,6 +12,7 @@ export const Tile = Object.freeze({
   CLIFF: 8,
   IRON: 9,
   CRYSTAL: 10,
+  ISLE: 11,
 });
 
 export type TileType = (typeof Tile)[keyof typeof Tile];

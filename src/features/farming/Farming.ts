@@ -51,6 +51,7 @@ export function tend(game: Game, farm: Farm) {
     case "ready":
       if (!bag.exchange({}, crop ? { corn: 3 } : { egg: 2 }))
         return game.say("Túi đầy. Dọn chỗ rồi quay lại.");
+      game.skills.gain(game, 10);
       game.progress.mark(game, crop ? "crop" : "eggs");
       game.say(crop ? "+3 bắp ngô · Dùng để ăn hoặc nuôi gà." : "+2 trứng gà · F để ăn.");
       farm.stage = "empty";

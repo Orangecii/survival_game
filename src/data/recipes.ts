@@ -13,6 +13,11 @@ export const Recipes = {
   rope: { cost: { fiber: 2 }, output: { rope: 1 } },
   sword: { cost: { iron: 3, wood: 1, coal: 1 }, output: { sword: 1 } },
   beacon: { cost: { crystal: 3, iron: 2, wood: 3 }, output: { beacon: 1 } },
+  rod: { cost: { wood: 2, fiber: 1 }, output: { rod: 1 } },
+  net: { cost: { fiber: 3 }, output: { net: 1 } },
+  raft: { cost: { wood: 6, rope: 1 }, output: { raft: 1 } },
+  tonic: { cost: { pearl: 1, herb: 1 }, output: { tonic: 1 } },
+  relic: { cost: { pearl: 2, crystal: 2 }, output: { relic: 1 } },
   pack: { cost: { rope: 2, wood: 2 }, extraSlots: InventoryConfig.extraSlots },
 } satisfies Record<
   string,

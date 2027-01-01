@@ -18,19 +18,21 @@ interface Target extends Point {
 
 function fireTarget(game: Game, x: number, y: number, fire: Fire): Target {
   const bag = game.player.inventory;
-  if (fire === game.world.camp && bag.held?.id === "beacon" && !game.progress.won) {
+  const alternate = bag.held?.id === "relic";
+  if (fire === game.world.camp && (alternate || bag.held?.id === "beacon") && !game.progress.won) {
     return {
       x,
       y,
-      label: "Thắp đèn hiệu",
+      label: alternate ? "Dẫn đoàn về bằng la bàn" : "Thắp đèn hiệu",
       run: () => {
         const next = game.progress.next;
         if (next && next.id !== "rescue")
           return game.say("Cần hoàn thành trước · " + next.title + " (N)");
         if (fire.fuel <= 0) return game.say("Chọn gỗ rồi nhấn E để nhóm lửa trước.");
         bag.removeOne(bag.selected);
+        game.voyage.ending = alternate;
         game.progress.mark(game, "rescue");
-        game.say("Đội cứu hộ đã nhận tín hiệu!", "#ffdd92");
+        game.say(alternate ? "La bàn đã chỉ đường về!" : "Đội cứu hộ đã nhận tín hiệu!", "#ffdd92");
       },
     };
   }
@@ -68,6 +70,41 @@ function structureTarget(game: Game, structure: Structure): Target | null {
       };
     case "chest":
       return { x, y, label: "Mở rương", run: () => structure.storage };
+    case "bed":
+      return {
+        x,
+        y,
+        label: "Nghỉ trên giường · −8 no và nước",
+        run: () => {
+          const p = game.player;
+          if (p.energy >= 100 && p.hp >= 100) return game.say("Đã đầy sức.");
+          if (p.hunger <= 8 || p.thirst <= 8) return game.say("Cần ăn uống trước khi nghỉ.");
+          p.hunger -= 8;
+          p.thirst -= 8;
+          p.hp += 25 * structure.level;
+          p.energy += 60 * structure.level;
+          game.say("Bạn đã hồi máu và năng lượng.");
+        },
+      };
+    case "bench":
+      return {
+        x,
+        y,
+        label: "Sửa đồ · 1 đá / C chế tạo",
+        run: () => {
+          const bag = game.player.inventory,
+            item = bag.held;
+          if (!item?.durability) return game.say("Cầm dụng cụ cần sửa hoặc nhấn C để chế đồ.");
+          const max = Items[item.id].durability!;
+          if (item.durability === max) return game.say("Độ bền đã đầy.");
+          if (!bag.exchange({ stone: 1 }, {})) return game.say("Cần 1 đá để sửa.");
+          bag.held!.durability = Math.min(max, item.durability + 8 * structure.level);
+          bag.changed.emit();
+          game.say("Đã sửa " + Items[item.id].name);
+        },
+      };
+    case "tower":
+    case "trap":
     case "wall":
       return null;
   }
@@ -79,7 +116,8 @@ export const Interactions = {
     const { player, world, combat } = game;
     const drop = combat.drops.find(
       (item) =>
-        Math.hypot(item.x - player.x, item.y - player.y) < 42 && world.clearPath(player, item),
+        Math.hypot(item.x - player.x, item.y - player.y) < 42 &&
+        world.clearPath(player, item, 1, false, player.sailing),
     );
     if (drop) {
       return {
@@ -92,6 +130,8 @@ export const Interactions = {
         },
       };
     }
+    const special = game.events.target(game) ?? game.voyage.target(game);
+    if (special) return special;
     const fx = player.x + player.dir.x * 20;
     const fy = player.y + player.dir.y * 20;
     const column = Math.floor(player.x / Config.tileSize);
@@ -103,7 +143,7 @@ export const Interactions = {
         const tile = world.tiles[y]?.[x];
         if (!tile?.active) continue;
         const distance = Math.hypot(tileCenter(x) - fx, tileCenter(y) - fy);
-        if (distance >= closest || !world.canReach(player, x, y)) continue;
+        if (distance >= closest || !world.canReach(player, x, y, player.sailing)) continue;
         if (tile.type === Tile.PORTAL) {
           best = {
             x,
@@ -123,6 +163,12 @@ export const Interactions = {
             best = target;
             closest = distance;
           }
+          continue;
+        }
+        const sea = tile.type === Tile.WATER ? game.voyage.water(game, x, y) : null;
+        if (sea) {
+          best = sea;
+          closest = distance;
           continue;
         }
         const action = this.actionFor(tile.type, player);
@@ -194,7 +240,9 @@ export const Interactions = {
       return false;
     }
     const gains = itemEntries(loot).map(([id, n]) => "+" + n + " " + Items[id].name.toLowerCase());
-    if (tool && bag.wearTool()) gains.push(Items[tool].name + " đã hỏng");
+    game.skills.gain(game, 4);
+    if (tool && game.skills.shouldWear() && bag.wearTool())
+      gains.push(Items[tool].name + " đã hỏng");
     game.say(gains.join(" · "), "#a7ed97");
     return true;
   },
@@ -205,6 +253,7 @@ export const Interactions = {
     const loot: ItemAmounts = { wood };
     if (tile.hits + wood >= 3) loot.fiber = region(game.player) === "pine" ? 2 : 1;
     if (!Interactions.collect(game, loot, axe ? "axe" : null)) return;
+    game.sound.emit("chop");
     game.progress.logs += wood;
     if (game.progress.logs >= 3) game.progress.mark(game, "wood");
     tile.hits += wood;
@@ -226,6 +275,7 @@ export const Interactions = {
             ? { stone: 4, coal: 1 }
             : { stone: 2 };
     if (!Interactions.collect(game, loot, pick ? "pick" : null)) return;
+    game.sound.emit("chop");
     game.world.deplete(tile, 75);
   },
 
@@ -267,7 +317,7 @@ export const Interactions = {
     player[item.stat] += item.gain;
     player.clampStats();
     game.say(
-      item.stat === "hp" ? "Đã băng vết thương." : "Đã ăn " + item.name.toLowerCase() + ".",
+      item.stat === "hp" ? "Đã hồi máu." : "Đã ăn " + item.name.toLowerCase() + ".",
       "#9be37a",
     );
   },

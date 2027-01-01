@@ -1,3 +1,4 @@
+import { pixels } from "../../../rendering/Pixels";
 import type { Farm } from "../../farming/Farming";
 import { growTime } from "../../farming/Farming";
 import { Config } from "../../../config/game.config";
@@ -36,7 +37,122 @@ export function drawBuilding(
     ctx.fillStyle = "#10231d55";
     ctx.fill();
   }
-  if (kind === "wall" || kind === "gate") {
+  if (kind === "floor") {
+    rect(-16, -16, 32, 32, "#603d32");
+    for (let i = 0; i < 4; i++) {
+      rect(-16, -16 + i * 8, 32, 7, i % 2 ? "#aa714d" : "#bf8657");
+      rect(-16, -16 + i * 8, 32, 2, "#dda166");
+      rect(i * 7 - 13, -12 + i * 8, 6, 1, "#89543a");
+    }
+  } else if (kind === "roof") {
+    for (let i = 0; i < 4; i++) {
+      rect(-16, -18 + i * 8, 32, 10, "#613d31");
+      rect(-16, -18 + i * 8, 32, 7, i % 2 ? "#a94c38" : "#bf6042");
+      rect(-16, -18 + i * 8, 32, 2, "#ef9856");
+      for (let j = 0; j < 3; j++) rect(-13 + j * 11 + (i % 2) * 4, -18 + i * 8, 2, 7, "#803f33");
+    }
+  } else if (kind === "tower") {
+    pixels(
+      ctx,
+      [
+        "......pk.....",
+        "......k......",
+        ".....kok.....",
+        "....koyok....",
+        "...koyyyok...",
+        "..koyyyyoob..",
+        ".korrrrrrrob.",
+        "kbbbbbbbbbbbk",
+        ".kd..ywy..dk.",
+        ".kd..oyo..dk.",
+        ".kd..o.o..dk.",
+        "kyyyyyyyyyyyk",
+        "kmdmdmdmdmdmk",
+        ".kbmmmmmmmbk.",
+        "..kmk...kmk..",
+        "..kmdk.kdmk..",
+        "..kmkmdmkmk..",
+        "..kmk.k.kmk..",
+        ".kmmk...kmmk.",
+        ".kbbk...kbbk.",
+      ],
+      0,
+      14,
+    );
+  } else if (kind === "trap") {
+    pixels(
+      ctx,
+      [
+        "..w...w...w..",
+        "..a...a...a..",
+        ".kaukaukauk..",
+        "kdddddddddddk",
+        "kmmmwmmmwmmmk",
+        "kbwbaubbaubbk",
+        ".kaukaubaubk.",
+        ".kbbbbbbbbbk.",
+      ],
+      0,
+      10,
+    );
+  } else if (kind === "bed") {
+    pixels(
+      ctx,
+      [
+        "kbbbbbbbbk",
+        "kmwwwwwwmk",
+        "kbwaaaawbk",
+        "kmwwwwwwmk",
+        "krrrrrrrrk",
+        "kpppppprrk",
+        "kpppppprrk",
+        "kpppppprrk",
+        "kyyyyyyyyk",
+        "krrrrrrrrk",
+        "kmmmmmmmmk",
+        "kbbbbbbbbk",
+        "kk......kk",
+      ],
+      0,
+      13,
+    );
+  } else if (kind === "bench") {
+    pixels(
+      ctx,
+      [
+        "..aa......kk..",
+        ".auu.....kaak.",
+        "...d.....kukk.",
+        ".bbdbbbbbdbbb.",
+        "koydyyyyydyyok",
+        "kmyyyyyyyymmmk",
+        "kddddddddddddk",
+        ".kmk......kmk.",
+        ".kmkmmmmmmdmk.",
+        ".kbk......kbk.",
+      ],
+      0,
+      11,
+    );
+  } else if (kind === "upgrade") {
+    pixels(
+      ctx,
+      [
+        ".....w.....",
+        "....wiw....",
+        "...wiiiw...",
+        "..wiiiiiw..",
+        ".wiiiiiiiw.",
+        "wwwwiiiwwww",
+        "...kiiik...",
+        "...keeek...",
+        "...ktttk...",
+        "...kkkkk...",
+      ],
+      0,
+      10,
+    );
+  } else if (kind === "wall" || kind === "gate") {
     const post = (left: number, top: number) => {
       rect(left, top, 6, 11 - top, "#4d3023");
       rect(left + 1, top + 1, 4, 9 - top, "#996038");
@@ -258,8 +374,10 @@ export function drawBuildPreview(ctx: CanvasRenderingContext2D, game: Game, poin
   }
   let label = reason;
   if (!label) {
-    if (mode !== "remove") label = "Đặt " + Buildings[mode].name.toLowerCase();
+    if (mode === "upgrade") label = structure?.level === 2 ? "Sửa chữa" : "Nâng lên cấp 2";
+    else if (mode !== "remove") label = "Đặt " + Buildings[mode].name.toLowerCase();
     else if (structure) label = "Tháo " + Buildings[structure.kind].name.toLowerCase();
+    else label = world.floorAt(x, y)?.roof ? "Tháo mái" : "Tháo sàn";
   }
   ctx.font = "bold 13px system-ui";
   ctx.textAlign = "center";

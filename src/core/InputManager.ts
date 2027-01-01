@@ -3,6 +3,8 @@ import type { Movement } from "../features/player/PlayerController";
 interface KeyBindings {
   isMenuOpen?: () => boolean;
   onEscape?: () => void;
+  onSkills?: () => void;
+  onRaft?: () => void;
   onJourney?: () => void;
   onInteract: () => void;
   onEat: () => void;
@@ -24,6 +26,8 @@ interface KeyBindings {
 export function bindKeyboard({
   isMenuOpen,
   onEscape,
+  onSkills,
+  onRaft,
   onJourney,
   onInteract,
   onEat,
@@ -53,6 +57,11 @@ export function bindKeyboard({
         event.preventDefault();
         if (!event.repeat) onEscape?.();
       }
+      return;
+    }
+    if (key === "p" && !isPaused() && onSkills) {
+      keys.clear();
+      if (!event.repeat) onSkills();
       return;
     }
     if (key === "n" && !isPaused() && onJourney) {
@@ -90,6 +99,11 @@ export function bindKeyboard({
         return;
       }
       if (isBuilding()) {
+        if (key === "tab" || key === "u") {
+          event.preventDefault();
+          if (!event.repeat) onSelectBuild(key === "tab" ? -2 : -3);
+          return;
+        }
         if (key === "x" || /^[1-9]$/.test(key)) {
           if (!event.repeat) onSelectBuild(key === "x" ? -1 : Number(key) - 1);
           return;
@@ -107,6 +121,7 @@ export function bindKeyboard({
     if (keys.has(key)) return;
     keys.add(key);
     if (key === "e" || key === " ") onInteract();
+    else if (key === "v") onRaft?.();
     else if (key === "j") onAttack();
     else if (key === "k") onDodge();
     else if (key === "f") onUse();

@@ -20,12 +20,17 @@ export function movePlayer(
   player.dir = { x: x / length, y: y / length };
   const running = sprint && player.energy > Config.sprintThreshold;
   const pace = running ? Config.sprintMultiplier : 1;
-  const speed = Config.walkSpeed * pace * (player.energy <= 0 ? Config.exhaustedMultiplier : 1);
+  const speed =
+    Config.walkSpeed *
+    (player.sailing && world.onWater(player) ? 1.8 : 1) *
+    pace *
+    (player.energy <= 0 ? Config.exhaustedMultiplier : 1);
   world.move(
     player,
     player.dir.x * speed * seconds,
     player.dir.y * speed * seconds,
     Config.playerHalfSize,
+    player.sailing,
   );
   player.walk += seconds * pace;
   return running;

@@ -259,3 +259,24 @@ body:has(#menu[open]) {
     padding: 8px;
   }
 }
+#menu[data-page="mode"] .menu-stack {
+  width: 100%;
+}
+#menu[data-page="mode"] button {
+  text-align: left;
+}
+#menu[data-page="mode"] button small {
+  white-space: normal;
+  line-height: 1.5;
+}
+#menu[data-page="mode"] button[id^="mode-"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+#menu[data-page="mode"] button small {
+  grid-area: 2/1;
+}
+#menu[data-page="mode"] button:after {
+  grid-area: 1/2/3;
+}

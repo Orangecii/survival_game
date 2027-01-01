@@ -18,7 +18,7 @@ export function nearestTarget({ player, world, enemies }: Game, reach: number) {
   let target: Animal | undefined;
   for (const a of enemies.animals) {
     const d = Math.hypot(a.x - player.x, a.y - player.y);
-    if (a.hp > 0 && d <= distance && world.clearPath(player, a)) {
+    if (a.hp > 0 && d <= distance && world.clearPath(player, a, 1, false, player.sailing)) {
       target = a;
       distance = d;
     }
@@ -35,7 +35,7 @@ function targetsInArc(game: Game, dir: Point, reach: number) {
       a.hp > 0 &&
       d <= reach &&
       dx * dir.x + dy * dir.y >= d * 0.45 &&
-      game.world.clearPath(game.player, a)
+      game.world.clearPath(game.player, a, 1, false, game.player.sailing)
     );
   });
 }

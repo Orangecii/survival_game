@@ -9,6 +9,46 @@ type ItemDefinition = {
 } & ({ stat: "hp" | "hunger"; gain: number } | { stat?: never; gain?: never });
 
 const catalog = {
+  rod: {
+    name: "Cần câu",
+    stack: 1,
+    durability: 24,
+    info: "Cầm cần, hướng về nước và nhấn E. Nhấn E lần nữa khi phao giật.",
+  },
+  net: {
+    name: "Lưới cá",
+    stack: 5,
+    info: "Cầm lưới và nhấn E ven nước. Sau 4 giờ, nhấn E thu lưới và 3 cá.",
+  },
+  raft: {
+    name: "Bè gỗ",
+    stack: 1,
+    info: "Nhấn V để dùng bè, di chuyển qua nước bằng WASD. Lên bờ và nhấn V để cất.",
+  },
+  fish: {
+    name: "Cá biển",
+    stack: 15,
+    stat: "hunger",
+    gain: 32,
+    info: "Ăn hồi 32 điểm no hoặc đổi 2 cá lấy 1 sắt tại đảo tây bắc.",
+  },
+  pearl: {
+    name: "Ngọc trai",
+    stack: 20,
+    info: "Lặn tìm ở điểm lấp lánh ngoài khơi hoặc bảo vệ trại đêm trăng máu. Dùng để chế tác.",
+  },
+  tonic: {
+    name: "Thuốc biển",
+    stack: 5,
+    stat: "hp",
+    gain: 70,
+    info: "Hồi 70 máu. Cần Nghệ nhân và bàn chế tạo.",
+  },
+  relic: {
+    name: "La bàn cổ",
+    stack: 1,
+    info: "Học từ cửa bí mật trong hang. Thay đèn hiệu tại trại gốc để dẫn đoàn người lạc về nhà.",
+  },
   corn: {
     name: "Bắp ngô",
     stack: 20,

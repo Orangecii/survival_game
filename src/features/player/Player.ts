@@ -6,6 +6,7 @@ export class Player {
   x = tileCenter(Config.spawn.x);
   y = tileCenter(Config.spawn.y);
   dir = { x: 0, y: 1 };
+  sailing = false;
   moving = false;
   walk = 0;
 

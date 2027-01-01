@@ -1,4 +1,7 @@
 import type { Game } from "../core/Game";
+import { bloodMoon } from "../features/defense/Defense";
+import { incidents } from "../features/adventure/Events";
+import { islands } from "../world/Islands";
 import { biomes, region, skies } from "../features/environment/Environment";
 import { Config } from "../config/game.config";
 import { Tile, tileCenter, type TileState } from "../world/Tile";
@@ -74,17 +77,19 @@ export function drawClimate(ctx: CanvasRenderingContext2D, game: Game) {
   const sky = game.weather;
   if (sky === "clear" || sky === "cave") return;
   ctx.save();
-  ctx.fillStyle = sky === "heat" ? "#ffaa351f" : sky === "fog" ? "#ccdeef54" : "#2846753a";
+  if (bloodMoon(game)) ctx.globalAlpha = 0.24;
+  ctx.fillStyle = sky === "heat" ? "#ffaa351f" : sky === "fog" ? "#ccdeef31" : "#2846753a";
   ctx.fillRect(0, 0, w, h);
   if (sky === "rain") {
     ctx.beginPath();
     ctx.strokeStyle = "#def6ff88";
     ctx.lineWidth = 1.2;
-    for (let i = 0; i < 170; i++) {
-      const y = ((i * 139.4 + game.clock * 345) % (h + 16)) - 12;
+    const storm = game.events.kind === "storm";
+    for (let i = 0; i < (storm ? 390 : 170); i++) {
+      const y = ((i * 139.4 + game.clock * (storm ? 510 : 345)) % (h + 16)) - 12;
       const x = (i * 77.3 - y * 0.28 + w) % w;
       ctx.moveTo(x, y);
-      ctx.lineTo(x - 4, y + 12);
+      ctx.lineTo(x + (storm ? 12 : -4), y + 12);
     }
     ctx.stroke();
   } else if (sky === "fog") {
@@ -92,7 +97,7 @@ export function drawClimate(ctx: CanvasRenderingContext2D, game: Game) {
       const x = ((game.clock * 17 + i * 247) % (w + 500)) - 250;
       const y = (i * 157) % h;
       const fog = ctx.createRadialGradient(x, y, 0, x, y, 240);
-      fog.addColorStop(0, "#daeaff9c");
+      fog.addColorStop(0, "#daeaff62");
       fog.addColorStop(1, "#daeaff00");
       ctx.fillStyle = fog;
       ctx.fillRect(x - 240, y - 240, 480, 480);
@@ -113,8 +118,14 @@ export function expeditionHUD(ctx: CanvasRenderingContext2D, game: Game, tracker
     ctx.fillText(text, x + 10, y + 16);
   };
   const outside = !game.world.cave;
+  const island = islands.find(
+    (i) => Math.hypot(game.player.x - tileCenter(i.x), game.player.y - tileCenter(i.y)) < 240,
+  );
   const place = outside
-    ? biomes[region(game.player)] + " · " + skies[game.weather]
+    ? (island?.name ??
+        (game.world.onWater(game.player) ? "Trên biển" : biomes[region(game.player)])) +
+      " · " +
+      skies[game.weather]
     : "Hang tinh thể · Lối ra phía tây";
   pill(place, 12, game.player.inventory.count("armor") ? 79 : 52, "#daf7f5");
   if (tracker && !game.building.mode) {
@@ -127,6 +138,16 @@ export function expeditionHUD(ctx: CanvasRenderingContext2D, game: Game, tracker
       "#ffdf99",
     );
   }
-  if (game.accolade.remaining > 0) pill("★  " + game.accolade.text, 12, 110, "#83f6d5");
+  const level = game.skills;
+  pill(
+    `P   Cấp ${level.level}${level.points ? " · +" + level.points + " điểm" : ""}${game.player.sailing ? " · Bè (V)" : ""}`,
+    12,
+    game.player.inventory.count("armor") ? 107 : 80,
+    "#87eed7",
+  );
+  if (outside && bloodMoon(game))
+    pill("Trăng máu · Đợt " + game.defense.wave + "/3", 210, 12, "#ff9e99");
+  else if (outside && game.events.kind) pill(incidents[game.events.kind], 210, 12, "#ffcc8a");
+  if (game.accolade.remaining > 0) pill("★  " + game.accolade.text, 12, 137, "#83f6d5");
   ctx.restore();
 }

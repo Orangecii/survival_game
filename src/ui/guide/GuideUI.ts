@@ -6,6 +6,8 @@ import { renderPage } from "./GuidePages";
 import "./guide.css";
 
 const tabIcons: Record<ChapterId, string> = {
+  skills: "M12 2L15 9L22 9L17 14L19 22L12 18L5 22L7 14L2 9L9 9Z",
+  sea: "M3 15H21L18 20H6ZM12 2V14M12 2L20 12H12M9 5L4 12H9Z",
   journey: "M5 22V3m0 1c6-5 8 5 15 0v10c-7 5-9-5-15 0",
   items: "m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M8 5l9 5",
   building: "M2 20 12 4l10 16H2Zm5 0 5-9 5 9M9 2l3 2 3-2",
@@ -162,5 +164,9 @@ export function createGuideUI(getGame: () => Game, drawMap: (surface: HTMLCanvas
     current = chapters.findIndex((c) => c.id === "journey");
     toggle();
   }
-  return { toggle, journey, isOpen: () => panel.open };
+  function skills() {
+    current = chapters.findIndex((c) => c.id === "skills");
+    toggle();
+  }
+  return { toggle, journey, skills, isOpen: () => panel.open };
 }

@@ -1,3 +1,5 @@
+import { branches, levelCost, talents } from "../../features/skills/Skills";
+import { islands, treasures } from "../../world/Islands";
 import { quests, badgeIds, badges } from "../../features/progress/Progress";
 import type { Game } from "../../core/Game";
 import {
@@ -13,7 +15,7 @@ import { Buildings, buildingKinds } from "../../data/buildings";
 import { buildCost, buildingIcon } from "../../features/building/ui/BuildingUI";
 import { itemIds, animalKinds } from "../../features/discovery/Discoveries";
 import { itemEntries, Items } from "../../data/items";
-import { recipeIds, Recipes } from "../../data/recipes";
+import { recipeIds } from "../../data/recipes";
 import { Crafting } from "../../features/crafting/CraftingSystem";
 import { createAnimal } from "../../features/enemies/Animal";
 import { drawAnimal } from "../../features/enemies/ui/AnimalRenderer";
@@ -49,13 +51,13 @@ function notesPage(id: keyof typeof notes) {
   return `<div class="guide-notes">${rows.join("")}</div>` + (id === "combat" ? tip(dodgeTip) : "");
 }
 
-function recipesPage() {
+function recipesPage(game: Game) {
   const rows = recipeIds.map((id) => {
-    const cost = itemEntries(Recipes[id].cost)
+    const cost = itemEntries(Crafting.cost(id, game))
       .map(([item, n]) => `${n} ${Items[item].name.toLowerCase()}`)
       .join(" · ");
     return `<article title="${Crafting.description(id)}">${itemIcon(id)}
-      <div><h4>${Crafting.name(id)}</h4><p>${cost}</p></div></article>`;
+      <div><h4>${Crafting.name(id)}</h4><p>${cost || "Miễn phí"}</p></div></article>`;
   });
   return (
     `<div class="guide-recipes">${rows.join("")}</div>` +
@@ -110,7 +112,7 @@ function buildingPage(page: HTMLElement, game: Game) {
   buildingKinds.forEach((kind, index) => {
     const entry = document.createElement("article");
     const { name, cost, info } = Buildings[kind];
-    entry.innerHTML = `<div><h4><kbd>${index + 1}</kbd> ${name} <span class="build-cost">${buildCost(cost, game)}</span></h4><p>${info}</p></div>`;
+    entry.innerHTML = `<div><h4><kbd>${index < 7 ? index + 1 : "Tab " + (index - 6)}</kbd> ${name} <span class="build-cost">${buildCost(cost, game)}</span></h4><p>${info}</p></div>`;
     entry.prepend(buildingIcon(kind));
     list.append(entry);
   });
@@ -118,7 +120,7 @@ function buildingPage(page: HTMLElement, game: Game) {
   page.insertAdjacentHTML(
     "beforeend",
     tip(
-      "Nhấn B, chọn 1–7 rồi nhấp ô đất trống hoặc nhấn E. X để tháo và thu hồi vật liệu. Esc để thoát. Thời gian vẫn trôi khi xây.",
+      "B để xây, Tab đổi trang, chọn số và nhấn E hoặc nhấp. U nâng cấp hoặc sửa với 2 gỗ và 2 đá. X tháo đồ đạc, mái rồi sàn. Sói đỏ phá tường và cổng từ đêm 2. Mỗi 7 đêm có 3 đợt trăng máu. Hạ hết để nhận ngọc và tinh thể.",
     ),
   );
 }
@@ -153,6 +155,28 @@ function animalsPage(page: HTMLElement, game: Game) {
   page.append(list);
 }
 
+function skillPage(page: HTMLElement, g: Game) {
+  const s = g.skills;
+  const max = s.level > talents.length;
+  page.innerHTML =
+    `<div class="discovery-progress">Cấp ${s.level} · ${max ? "Tối đa" : (s.xp % levelCost) + " / " + levelCost + " XP"} · ${s.points} điểm
+ <progress value="${max ? levelCost : s.xp % levelCost}" max="${levelCost}"></progress></div>
+ <div class="skill-columns">${branches.map((b) => `<div><h4>${b.title}</h4>${b.nodes.map(([key, name, text]) => `<button data-learn="${key}" class="${s.has(key) ? "learned" : ""}" ${s.canLearn(key) && !g.dead ? "" : "disabled"}><strong>${s.has(key) ? "✓ " : s.canLearn(key) ? "+ " : ""}${name}</strong>${text}</button>`).join("")}</div>`).join("")}</div>` +
+    tip(
+      "Thu thập, chế tạo, săn thú và khám phá để nhận XP. Mỗi cấp cho một điểm. Học từ trên xuống trong từng nhánh.",
+    );
+  for (const id of talents)
+    page.querySelector(`[data-learn="${id}"]`)?.addEventListener("click", () => {
+      if (s.learn(id)) skillPage(page, g);
+    });
+}
+function seaPage(g: Game) {
+  const v = g.voyage;
+  return `<div class="guide-notes"><article>${itemIcon("rod")}<div><h4>Câu cá ven bờ</h4><p>Chế cần hoặc lưới bằng C, cầm trên tay và nhấn E hướng xuống nước. Khi phao giật, nhấn E trong 2,5 giây. Lưới thu sau 4 giờ.</p></div></article>
+ <article>${itemIcon("raft")}<div><h4>Kho báu · ${v.found.length}/${treasures.length}</h4><p>V để dùng bè, đi xuống nước bằng WASD. Nhấn E ở dấu trắng để lặn. Lên hẳn bờ và nhấn V để cất bè. Dấu cam báo cháy rừng hoặc đồ trôi, dùng E để xử lý. Trú bão dưới mái.</p></div></article>
+ <article>${itemIcon("relic")}<div><h4>Nhật ký · ${v.fragments.length}/3 mảnh bản đồ</h4><p>Đến phế tích màu tím, nhấn E đọc nhật ký hoặc gặp người bên cạnh để đổi hàng. Gom đủ ba mảnh và tìm cửa đá ở phía đông hang.</p></div></article>
+ ${islands.map((i, id) => `<article>${itemIcon(v.fragments.includes(id) ? "pearl" : "pack")}<div><h4>${i.name} · ${["Tây bắc", "Đông bắc", "Đông nam"][id]}</h4><p>${v.fragments.includes(id) ? i.journal : "Chưa tìm thấy nhật ký của " + i.resident + "."}</p></div></article>`).join("")}</div>`;
+}
 export function renderPage(
   page: HTMLElement,
   id: ChapterId,
@@ -160,6 +184,12 @@ export function renderPage(
   drawMap: (surface: HTMLCanvasElement) => void,
 ) {
   switch (id) {
+    case "skills":
+      skillPage(page, game);
+      break;
+    case "sea":
+      page.innerHTML = seaPage(game);
+      break;
     case "journey": {
       const { done } = game.progress;
       const earned = game.discoveries.badges;
@@ -179,7 +209,7 @@ export function renderPage(
       page.innerHTML = notesPage(id);
       break;
     case "crafting":
-      page.innerHTML = recipesPage();
+      page.innerHTML = recipesPage(game);
       break;
     case "animals":
       animalsPage(page, game);
@@ -201,6 +231,8 @@ export function renderPage(
         <p>Nhấn M khi chơi để ẩn hoặc hiện bản đồ nhỏ.</p>
         <ul>
           <li><i></i>Vị trí của bạn</li>
+        <li><i style="background:#e4a4ff"></i>${game.world.cave ? "Cửa đá" : "Phế tích · Xanh khi đã đọc"}</li>
+        ${game.world.cave ? "" : '<li><i style="background:#fff7db"></i>Điểm lặn</li><li><i style="background:#ff7132"></i>Sự kiện</li>'}
           <li><i></i>${game.world.cave ? "Lối ra ở phía tây" : "Trại ban đầu"}</li>
           <li><i></i>Vùng đang nhìn thấy</li>
           <li><i></i>${game.world.cave ? "Vỉa quặng" : "Công trình mới"}</li>

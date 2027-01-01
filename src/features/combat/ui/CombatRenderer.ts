@@ -167,7 +167,7 @@ export function createCombatRenderer(ctx: CanvasRenderingContext2D, game: Game) 
     ctx.fillStyle = "#ffcb75";
     ctx.fillRect(21, 40, 104 * (1 - combat.cooldown / (combat.delay || 1)), 2);
     ctx.fillStyle = "#74d6ba";
-    ctx.fillRect(139, 40, 44 * (1 - combat.dodgeCooldown / CombatConfig.dodgeCooldown), 2);
+    ctx.fillRect(139, 40, 44 * (1 - combat.dodgeCooldown / combat.dodgeDelay(game)), 2);
     const armor = bag.slots.find((s) => s?.id === "armor");
     if (armor) {
       ctx.fillStyle = "#101e2cdd";

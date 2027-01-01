@@ -1,3 +1,8 @@
+import { Skills } from "../features/skills/Skills";
+import { Defense } from "../features/defense/Defense";
+import { Voyage } from "../features/adventure/Voyage";
+import { Events } from "../features/adventure/Events";
+import { modes, type Mode } from "../data/modes";
 import { CombatConfig } from "../config/combat.config";
 
 import { Config } from "../config/game.config";
@@ -25,6 +30,14 @@ export class Area {
 
 // Mỗi ván sở hữu toàn bộ trạng thái của nó, độc lập với Canvas và bàn phím.
 export class Game {
+  readonly skills = new Skills();
+  readonly defense = new Defense();
+  readonly voyage = new Voyage();
+  readonly events = new Events();
+  readonly sound = new EventBus<"howl" | "chop" | "catch" | "build" | "swing">();
+  get rules() {
+    return modes[this.mode];
+  }
   readonly player = new Player();
   readonly surface: Area;
   cavern?: Area;
@@ -45,12 +58,18 @@ export class Game {
     return this.current.enemies;
   }
   get weather(): Weather {
-    return this.world.cave ? "cave" : skyAt(this.time, this.world.seed);
+    return this.world.cave
+      ? "cave"
+      : this.events.kind === "storm"
+        ? "rain"
+        : skyAt(this.time, this.world.seed);
   }
 
   travel() {
     if (this.dead || this.paused) return;
     const p = this.player;
+    if (p.sailing) return this.say("Nhấn V cất bè trước khi vào hang.");
+    this.voyage.cast = null;
     if (this.returnPoint) {
       p.x = this.returnPoint.x;
       p.y = this.returnPoint.y;
@@ -87,6 +106,7 @@ export class Game {
   constructor(
     seed?: number,
     readonly discoveries = new Discoveries(),
+    readonly mode: Mode = "normal",
   ) {
     this.surface = new Area(new World(seed));
     const bag = this.player.inventory;
@@ -132,22 +152,28 @@ export class Game {
         this.player.dir.x * step,
         this.player.dir.y * step,
         Config.playerHalfSize,
+        this.player.sailing,
       );
     } else {
       running = movePlayer(this.player, this.world, movement, seconds);
     }
-    updateSurvival(this.player, this.world, running, hours, this.weather);
+    this.events.update(this, seconds);
+    this.voyage.update(this);
+    updateSurvival(this.player, this.world, running, hours, this.weather, this);
     this.surface.world.update(
       seconds,
       hours,
-      skyAt(this.time, this.world.seed) === "rain",
+      this.events.kind === "storm" || skyAt(this.time, this.world.seed) === "rain",
       this.returnPoint ?? this.player,
     );
     this.cavern?.world.update(seconds, hours);
     if (this.time >= 30 && !this.dead) this.progress.award(this, "dawn");
     this.combat.update(this, seconds);
+    if (!this.dead) this.defense.update(this, seconds);
     if (!this.dead) this.enemies.update(this, seconds);
     this.combat.dashing = Math.max(0, this.combat.dashing - seconds);
+    if (this.mode === "sandbox")
+      this.player.hp = this.player.hunger = this.player.thirst = this.player.energy = 100;
     this.player.clampStats();
     if (this.dead) {
       this.building.mode = null;

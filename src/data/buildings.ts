@@ -40,6 +40,36 @@ export const Buildings = {
     cost: { wood: 3, fiber: 2 },
     info: "Nhấn E cho gà ăn 1 bắp. Sau 6 giờ, quay lại lấy 2 trứng.",
   },
+  floor: {
+    name: "Sàn gỗ",
+    cost: { wood: 1 },
+    info: "Đặt dưới đồ đạc. Thêm mái lên sàn để trú bão.",
+  },
+  roof: {
+    name: "Mái lá",
+    cost: { fiber: 1, wood: 1 },
+    info: "Cần sàn. Giảm 25% đói khát khi trú bên dưới, tránh gió bão.",
+  },
+  bed: {
+    name: "Giường",
+    cost: { wood: 3, fiber: 2 },
+    info: "Nhấn E tiêu 8 no và nước để hồi 25 máu và 60 năng lượng.",
+  },
+  bench: {
+    name: "Bàn chế tạo",
+    cost: { wood: 4, stone: 2 },
+    info: "Đứng cạnh bàn để chế đồ đặc biệt bằng C. Nhấn E dùng 1 đá để sửa đồ đang cầm.",
+  },
+  trap: {
+    name: "Bẫy chông",
+    cost: { wood: 2, stone: 1 },
+    info: "Tự gây sát thương cho thú dữ giẫm lên. U để gia cố.",
+  },
+  tower: {
+    name: "Tháp canh",
+    cost: { wood: 5, stone: 3 },
+    info: "Tự bắn thú dữ trong bán kính 5 ô. U để tăng hỏa lực.",
+  },
 } satisfies Record<string, { name: string; cost: ItemAmounts; info: string }>;
 
 export type BuildingKind = keyof typeof Buildings;

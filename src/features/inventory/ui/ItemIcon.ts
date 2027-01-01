@@ -2,6 +2,13 @@ import type { ItemId } from "../../../data/items";
 
 // Hình vật phẩm dùng chung trong thanh phím nhanh, túi và công thức.
 const ItemArt: Record<ItemId | "pack", string> = {
+  fish: `<path fill="#5acce7" d="M2 6l10 7Q22 4 31 16 22 28 12 19L2 26Z"/><circle cx="24" cy="15" r="2" fill="#152d4b"/><path stroke="#ffffc5" d="M11 16h9"/>`,
+  pearl: `<circle cx="16" cy="16" r="12" fill="#c9bcff"/><circle cx="14" cy="13" r="9" fill="#e5fcff"/><circle cx="10" cy="10" r="3" fill="#fff"/>`,
+  net: `<path fill="#52788e" stroke="#ffe3a9" stroke-width="2" d="M3 4H29L26 28H6ZM10 5L24 27M4 9L17 28M20 5L28 18M22 5L8 27M28 9L15 28M12 5L4 18"/>`,
+  raft: `<path stroke="#c5874b" stroke-width="6" d="M5 5v22M12 3v26M19 3v26M26 5v22"/><path stroke="#ffe1a6" stroke-width="3" d="M2 9H29M2 23H29"/>`,
+  rod: `<path stroke="#e3a25c" stroke-width="3" d="M3 29L23 3"/><path stroke="#d5faf7" fill="none" d="M23 3V24Q19 29 17 22"/><circle cx="23" cy="17" r="3" fill="#ff7457"/>`,
+  tonic: `<path fill="#9cefff" d="M11 3H21V10L27 16V25L22 29H10L5 25V16L11 10Z"/><path fill="#ed6a82" d="M8 17H24V24L20 27H12L8 24Z"/><path stroke="#ffc066" stroke-width="5" d="M11 4H21"/>`,
+  relic: `<circle cx="16" cy="16" r="13" stroke="#ffc264" stroke-width="3" fill="#234451"/><path fill="#8effed" d="M23 5L19 19L9 27L13 13Z"/><circle cx="16" cy="16" r="3" fill="#ffdb6b"/>`,
   corn: `<path fill="#ffc144" d="M9 24Q10 0 26 3Q33 15 14 28Z"/><path stroke="#bd7729" d="m15 11 9 7m-12-2 8 7m5-17L13 23"/><path fill="#63ad51" d="M5 29Q2 19 6 11L12 23 29 17Q21 30 5 29Z"/>`,
   egg: `<path fill="#ffdfa7" d="M16 2C7 2-3 29 16 29S24 2 16 2Z"/><path fill="none" stroke="#fff8de" stroke-width="3" d="M10 17Q10 13 14 9"/>`,
   iron: `<path fill="#7a5860" d="m2 17 7-11 14-2 7 16-9 7H8Z"/><path fill="#ff8e55" d="m8 13 7-7 6 3-6 8Zm9 8 6-7 4 5-5 5Z"/>`,

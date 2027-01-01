@@ -1,3 +1,5 @@
+import type { Game } from "../core/Game";
+import { islands, treasures, vault } from "../world/Islands";
 import { Config } from "../config/game.config";
 import { context2D } from "../rendering/canvas";
 import type { Camera } from "../rendering/Camera";
@@ -10,6 +12,7 @@ export function createMinimap(
   landscape: HTMLCanvasElement,
   camera: Camera,
   player: Point,
+  game: Game,
 ) {
   const { columns, rows, tileSize, viewWidth, viewHeight } = Config;
   const size = 128;
@@ -73,6 +76,23 @@ export function createMinimap(
         width,
         width,
       );
+    }
+    const dot = (p: Point, color: string, r = 2) => {
+      ctx.fillStyle = "#18263d";
+      ctx.fillRect(p.x - r - 1, p.y - r - 1, 2 * r + 2, 2 * r + 2);
+      ctx.fillStyle = color;
+      ctx.fillRect(p.x - r, p.y - r, 2 * r, 2 * r);
+    };
+    if (world.cave) dot(vault, game.voyage.opened ? "#98ffcd" : "#e4a4ff", 1);
+    else {
+      islands.forEach((p, id) =>
+        dot(p, game.voyage.fragments.includes(id) ? "#98ffcd" : "#e4a4ff"),
+      );
+      treasures.forEach((p, id) => {
+        if (!game.voyage.found.includes(id)) dot(p, "#fff7db", 1.5);
+      });
+      for (const p of game.voyage.nets) dot(p, "#8bfff7", 1);
+      for (const p of game.events.spots) dot(p, "#ff7132");
     }
     ctx.strokeStyle = "#ffffffba";
     ctx.strokeRect(camera.x * scale, camera.y * scale, viewWidth * scale, viewHeight * scale);
