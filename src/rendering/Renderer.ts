@@ -1,5 +1,7 @@
 import { Config } from "../config/game.config";
 import type { Game } from "../core/Game";
+import { drawBuilding, drawBuildPreview } from "../features/building/ui/BuildingRenderer";
+import type { Point } from "../utils/math";
 import { createCombatRenderer } from "../features/combat/ui/CombatRenderer";
 import { drawAnimal } from "../features/enemies/ui/AnimalRenderer";
 import { drawPlayer } from "../features/player/ui/PlayerRenderer";
@@ -22,7 +24,7 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
   const sprites = createWorldSprites(ctx);
   const battle = createCombatRenderer(ctx, game);
   const ground = createLandscape(world);
-  const drawMinimap = createMinimap(ctx, world, ground);
+  const { drawMinimap, drawGuideMap } = createMinimap(world, ground, camera, player);
 
   const darkLayer = document.createElement("canvas");
   darkLayer.width = canvas.width;
@@ -76,8 +78,10 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     };
     const radius = player.inventory.held?.id === "torch" ? 220 : 110;
     light(player.x - camera.x, player.y - camera.y, radius);
-    if (world.fireLit)
-      light(world.fireX - camera.x, world.fireY - camera.y, 190 + Math.sin(game.clock * 10) * 6);
+    for (const fire of world.fires) {
+      if (fire.fuel > 0)
+        light(fire.x - camera.x, fire.y - camera.y, 190 + Math.sin(game.clock * 10) * 6);
+    }
     ctx.drawImage(darkLayer, 0, 0);
   }
 
@@ -88,6 +92,25 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
       for (let x = left; x < right; x++) {
         const tile = world.tiles[y][x];
         const depth = y * tileSize;
+        const structure = world.structureAt(x, y);
+        if (structure) {
+          entities.push({
+            depth: depth + 26,
+            draw: () => {
+              if (structure.kind === "fire")
+                sprites.drawFire(x, y, structure.fire.fuel > 0, game.clock);
+              else
+                drawBuilding(
+                  ctx,
+                  structure.kind,
+                  x,
+                  y,
+                  structure.kind === "gate" && structure.open,
+                );
+            },
+          });
+          continue;
+        }
         switch (tile.type) {
           case Tile.TREE:
             entities.push({ depth: depth + 30, draw: () => sprites.drawTree(x, y, tile) });
@@ -156,8 +179,7 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     ctx.restore();
   }
 
-  return function draw(seconds: number, showMap: boolean) {
-    camera.follow(player, seconds);
+  function draw(showMap: boolean, preview: Point | null) {
     const bounds = camera.visibleTiles();
 
     // Chỉ dịch phần thế giới. Ánh sáng, bản đồ nhỏ và chữ dùng tọa độ màn hình.
@@ -174,10 +196,13 @@ export function createRenderer(canvas: HTMLCanvasElement, game: Game, camera: Ca
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
     battle.indicators();
+    if (preview) drawBuildPreview(ctx, game, preview);
     ctx.restore();
     battle.hud();
-    if (showMap) drawMinimap(camera, player);
-    drawHint();
+    if (showMap && !preview) drawMinimap(ctx);
+    if (!preview) drawHint();
     drawMessage();
-  };
+  }
+
+  return { draw, drawGuideMap };
 }

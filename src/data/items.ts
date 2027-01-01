@@ -22,7 +22,7 @@ const catalog = {
     info: "Chặt cây lấy gỗ. Thêm một gỗ vào trại để lửa cháy thêm 4 giờ.",
   },
   stone: { name: "Đá", stack: 20, info: "Nhặt từ tảng đá để làm rìu và cuốc." },
-  fiber: { name: "Sợi cây", stack: 20, info: "Thu được khi đốn hết một cây. Dùng để bện dây." },
+  fiber: { name: "Sợi cây", stack: 20, info: "Đốn hết cây để lấy sợi bện dây, làm cổng và rương." },
   herb: { name: "Thảo dược", stack: 20, info: "Thu được khi hái quả. Dùng làm băng cứu thương." },
   coal: { name: "Than", stack: 20, info: "Dùng cuốc khai thác đá để lấy than làm đuốc." },
   spear: {
@@ -71,7 +71,11 @@ const catalog = {
     stat: "hp",
     gain: 30,
   },
-  rope: { name: "Dây thừng", stack: 10, info: "Dùng hai dây thừng cùng gỗ để mở rộng túi." },
+  rope: {
+    name: "Dây thừng",
+    stack: 10,
+    info: "Dùng để dựng lều, làm cung, may giáp hoặc mở rộng túi.",
+  },
 } satisfies Record<string, ItemDefinition>;
 
 export type ItemId = keyof typeof catalog;

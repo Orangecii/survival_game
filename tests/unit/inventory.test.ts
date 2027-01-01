@@ -2,6 +2,21 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { Inventory } from "../../src/features/inventory/Inventory";
 
+test("Rương không nhận một phần chồng khi hết ô, gộp đủ khi có chỗ", () => {
+  const bag = new Inventory();
+  const chest = new Inventory(1);
+  bag.exchange({}, { wood: 3 });
+  chest.exchange({}, { wood: 19 });
+  assert.equal(bag.transferTo(1, chest), false);
+  assert.equal(bag.count("wood"), 3);
+  assert.equal(chest.count("wood"), 19);
+  chest.exchange({ wood: 2 }, {});
+  assert.equal(bag.transferTo(1, chest), true);
+  assert.equal(chest.count("wood"), 20);
+  assert.equal(bag.count("wood"), 0);
+  assert.equal(bag.transferTo(1, chest), false);
+});
+
 test("Túi gộp chồng, đổi vị trí và giữ nguyên số đồ khi gộp không hết", () => {
   const bag = new Inventory();
   assert.equal(bag.slots.length, 18);

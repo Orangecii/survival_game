@@ -6,6 +6,11 @@ interface KeyBindings {
   onRestart: () => void;
   onToggleMap: () => void;
   isPaused: () => boolean;
+  isBuilding: () => boolean;
+  onToggleBuild: () => void;
+  onSelectBuild: (index: number) => void;
+  isGuideOpen: () => boolean;
+  onToggleGuide: () => void;
   onToggleBag: (craft: boolean) => void;
   onSelect: (index: number) => void;
   onUse: () => void;
@@ -19,6 +24,11 @@ export function bindKeyboard({
   onRestart,
   onToggleMap,
   isPaused,
+  isBuilding,
+  onToggleBuild,
+  onSelectBuild,
+  isGuideOpen,
+  onToggleGuide,
   onToggleBag,
   onSelect,
   onUse,
@@ -31,6 +41,15 @@ export function bindKeyboard({
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.toLowerCase();
+    if (key === "h" || (key === "escape" && isGuideOpen())) {
+      event.preventDefault();
+      if (!event.repeat && (!isPaused() || isGuideOpen())) {
+        keys.clear();
+        onToggleGuide();
+      }
+      return;
+    }
+    if (isGuideOpen()) return;
     if (key === "i" || key === "c" || (isPaused() && key === "escape")) {
       event.preventDefault();
       if (!event.repeat) {
@@ -38,6 +57,20 @@ export function bindKeyboard({
         onToggleBag(key === "c");
       }
       return;
+    }
+    if (!isPaused()) {
+      if (key === "b" || (key === "escape" && isBuilding())) {
+        event.preventDefault();
+        if (!event.repeat) onToggleBuild();
+        return;
+      }
+      if (isBuilding()) {
+        if (key === "x" || /^[1-9]$/.test(key)) {
+          if (!event.repeat) onSelectBuild(key === "x" ? -1 : Number(key) - 1);
+          return;
+        }
+        if (key === "j" || key === "k" || key === "m") return;
+      }
     }
     if (/^[1-9]$/.test(key)) {
       if (!event.repeat) onSelect(Number(key) - 1);
@@ -57,6 +90,10 @@ export function bindKeyboard({
     else if (key === "m") onToggleMap();
   });
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+  // Mở hộp thoại bằng chuột cũng cần xóa các phím di chuyển đang giữ.
+  window.addEventListener("focusin", (event) => {
+    if (event.target instanceof Element && event.target.closest("dialog")) keys.clear();
+  });
   window.addEventListener("blur", () => keys.clear());
 
   return function readMovement(): Movement {

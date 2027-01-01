@@ -1,0 +1,37 @@
+import type { ItemAmounts } from "./items";
+
+export const chestSlots = 12;
+export const restEnergy = 35;
+export const restCost = 8;
+
+export const Buildings = {
+  wall: {
+    name: "Tường gỗ",
+    cost: { wood: 2 },
+    info: "Chặn thú và mũi tên. Ghép nhiều đoạn để bao quanh trại.",
+  },
+  gate: {
+    name: "Cổng gỗ",
+    cost: { wood: 2, fiber: 1 },
+    info: "Nhấn E để mở hoặc đóng. Thú có thể đi qua cổng mở.",
+  },
+  fire: {
+    name: "Lửa trại",
+    cost: { stone: 2, wood: 1 },
+    info: "Nhấn E để thêm gỗ và nhóm lửa. Dùng để nướng thịt, hồi sức và xua sói.",
+  },
+  chest: {
+    name: "Rương",
+    cost: { wood: 3, fiber: 1 },
+    info: `Nhấn E để mở rương ${chestSlots} ô. Chọn một ô để chuyển cả chồng đồ.`,
+  },
+  tent: {
+    name: "Lều nghỉ",
+    cost: { wood: 4, rope: 1 },
+    info: `Nhấn E để nghỉ. Hồi tối đa ${restEnergy} năng lượng, tiêu hao ${restCost} điểm no và ${restCost} điểm nước.`,
+  },
+} satisfies Record<string, { name: string; cost: ItemAmounts; info: string }>;
+
+export type BuildingKind = keyof typeof Buildings;
+export const buildingKinds = Object.keys(Buildings) as BuildingKind[];
+export const buildRange = 3.5; // Tính theo ô.

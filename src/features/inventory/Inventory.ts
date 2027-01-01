@@ -10,11 +10,30 @@ export interface Slot {
 
 export class Inventory {
   readonly changed = new EventBus();
-  slots: (Slot | null)[] = Array(InventoryConfig.slots).fill(null);
+  slots: (Slot | null)[];
   selected = 0;
 
-  constructor() {
-    this.slots[0] = { id: "food", count: 1 };
+  constructor(storageSize?: number) {
+    this.slots = Array(storageSize ?? InventoryConfig.slots).fill(null);
+    if (storageSize === undefined) this.slots[0] = { id: "food", count: 1 };
+  }
+
+  // Chỉ áp dụng khi chuyển được cả chồng. Dụng cụ phải giữ đúng độ bền còn lại.
+  transferTo(index: number, destination: Inventory) {
+    const slot = this.slots[index];
+    if (!slot || destination === this) return false;
+    const next = destination.plan({}, { [slot.id]: slot.count });
+    if (!next) return false;
+    if (slot.durability !== undefined) {
+      const empty = destination.slots.indexOf(null);
+      if (empty < 0) return false;
+      next[empty] = { ...slot };
+    }
+    destination.slots = next;
+    this.slots[index] = null;
+    this.changed.emit();
+    destination.changed.emit();
+    return true;
   }
 
   get held() {

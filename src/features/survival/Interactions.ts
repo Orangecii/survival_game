@@ -1,13 +1,55 @@
 import { Config } from "../../config/game.config";
 import type { Game } from "../../core/Game";
+import { restCost } from "../../data/buildings";
 import { Items, itemEntries, type ItemAmounts, type ItemId } from "../../data/items";
 import type { Point } from "../../utils/math";
 import { Tile, tileCenter, type TileState, type TileType } from "../../world/Tile";
 import type { Player } from "../player/Player";
+import { rest, useGate } from "../building/BuildingSystem";
+import type { Fire, Structure } from "../building/Structure";
+import type { Inventory } from "../inventory/Inventory";
 
 interface Target extends Point {
   label: string;
-  run: () => void;
+  run: () => void | Inventory;
+}
+
+function fireTarget(game: Game, x: number, y: number, fire: Fire): Target {
+  const bag = game.player.inventory;
+  if (bag.held?.id === "meat")
+    return { x, y, label: "Nướng thịt", run: () => Interactions.cook(game, fire) };
+  const label = bag.count("wood")
+    ? fire.fuel > 0
+      ? "Thêm củi (1 gỗ)"
+      : "Nhóm lửa (1 gỗ)"
+    : "Cần gỗ để thêm củi";
+  return { x, y, label, run: () => Interactions.addFuel(game, fire) };
+}
+
+function structureTarget(game: Game, structure: Structure): Target | null {
+  const { x, y } = structure;
+  switch (structure.kind) {
+    case "fire":
+      return fireTarget(game, x, y, structure.fire);
+    case "tent":
+      return {
+        x,
+        y,
+        label: `Nghỉ tại lều (−${restCost} no, −${restCost} nước)`,
+        run: () => rest(game),
+      };
+    case "gate":
+      return {
+        x,
+        y,
+        label: structure.open ? "Đóng cổng" : "Mở cổng",
+        run: () => useGate(game, structure),
+      };
+    case "chest":
+      return { x, y, label: "Mở rương", run: () => structure.storage };
+    case "wall":
+      return null;
+  }
 }
 
 export const Interactions = {
@@ -33,14 +75,25 @@ export const Interactions = {
     const fy = player.y + player.dir.y * 20;
     const column = Math.floor(player.x / Config.tileSize);
     const row = Math.floor(player.y / Config.tileSize);
-    let best = null;
+    let best: Target | null = null;
     let closest = 44;
     for (let y = row - 1; y <= row + 1; y++) {
       for (let x = column - 1; x <= column + 1; x++) {
         const tile = world.tiles[y]?.[x];
         if (!tile?.active) continue;
         const distance = Math.hypot(tileCenter(x) - fx, tileCenter(y) - fy);
-        if (distance >= closest) continue;
+        if (distance >= closest || !world.canReach(player, x, y)) continue;
+        const structure = world.structureAt(x, y);
+        if (structure || tile.type === Tile.FIRE) {
+          const target = structure
+            ? structureTarget(game, structure)
+            : fireTarget(game, x, y, world.camp);
+          if (target) {
+            best = target;
+            closest = distance;
+          }
+          continue;
+        }
         const action = this.actionFor(tile.type, player);
         if (!action) continue;
         best = { x, y, label: action.label, run: () => action.run(game, tile) };
@@ -64,12 +117,6 @@ export const Interactions = {
           label: bag.held?.id === "pick" ? "Khai thác đá và than" : "Nhặt đá",
           run: this.mine,
         };
-      case Tile.FIRE:
-        if (bag.held?.id === "meat") return { label: "Nướng thịt", run: this.cook };
-        return {
-          label: bag.count("wood") > 0 ? "Thêm củi (1 gỗ)" : "Cần gỗ để thêm củi",
-          run: this.addFuel,
-        };
       default:
         return null;
     }
@@ -79,8 +126,9 @@ export const Interactions = {
     if (game.dead || game.paused) return;
     const target = this.findTarget(game);
     if (!target) return;
-    target.run();
+    const storage = target.run();
     game.player.clampStats();
+    return storage;
   },
 
   drink(game: Game) {
@@ -127,21 +175,22 @@ export const Interactions = {
     game.world.deplete(tile, 75);
   },
 
-  cook(game: Game) {
-    if (!game.world.fireLit) return game.say("Chọn gỗ rồi nhấn E để nhóm lửa.", "#ffbf78");
+  cook(game: Game, fire: Fire) {
+    if (fire.fuel <= 0) return game.say("Chọn gỗ rồi nhấn E để nhóm lửa.", "#ffbf78");
     const bag = game.player.inventory;
     if (!bag.exchange({ meat: 1 }, { roast: 1 }))
       return game.say("Cần chỗ trống cho thịt nướng.", "#ffbf78");
     game.say("+1 thịt nướng · Cầm thịt và nhấn F để ăn.", "#ffdc93");
   },
 
-  addFuel(game: Game) {
-    const { player, world } = game;
+  addFuel(game: Game, fire: Fire) {
+    const { player } = game;
+    if (fire.fuel >= Config.maxFuel) return game.say("Lửa trại đã đầy nhiên liệu.");
     if (!player.inventory.exchange({ wood: 1 }, {})) {
       game.say("Bạn chưa có gỗ!", "#ff8a8a");
       return;
     }
-    world.fuel = Math.min(Config.maxFuel, world.fuel + 4);
+    fire.fuel = Math.min(Config.maxFuel, fire.fuel + 4);
     game.say("🔥 Lửa cháy to hơn", "#ffb347");
   },
 

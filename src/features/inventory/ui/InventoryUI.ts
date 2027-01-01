@@ -6,7 +6,7 @@ import { button, clickedButton, element, dialog } from "../../../ui/dom";
 import { Crafting } from "../../crafting/CraftingSystem";
 import { showRecipes } from "../../crafting/ui/Recipes";
 import { Interactions } from "../../survival/Interactions";
-import type { Slot } from "../Inventory";
+import type { Inventory, Slot } from "../Inventory";
 import { itemIcon } from "./ItemIcon";
 import "./inventory.css";
 
@@ -20,6 +20,8 @@ export function createInventoryUI(initialGame: Game) {
   const openBag = button("open-bag");
   const openCraft = button("open-craft");
   const close = button("close-bag");
+  const chestGrid = element("chest-slots");
+  let chest: Inventory | null = null;
 
   let game = initialGame;
   let bag = game.player.inventory;
@@ -34,8 +36,8 @@ export function createInventoryUI(initialGame: Game) {
         ? `<span class="wear"><i style="width:${(slot.durability / item.durability) * 100}%"></i></span>`
         : "";
     return `<button class="slot" data-index="${index}" aria-pressed="${selected}"
-       draggable="${!!slot && inBag}" aria-label="Ô ${index + 1}, ${title}" title="${title}">
-      ${index < InventoryConfig.hotbar ? `<span class="key">${index + 1}</span>` : ""}
+       draggable="${!!slot && inBag && !chest}" aria-label="Ô ${index + 1}, ${title}" title="${title}">
+      ${index < InventoryConfig.hotbar && !(inBag && chest) ? `<span class="key">${index + 1}</span>` : ""}
       ${slot ? itemIcon(slot.id) : ""}
       ${slot && item && item.stack > 1 ? `<b>${slot.count}</b>` : ""}
       ${meter}
@@ -68,16 +70,23 @@ export function createInventoryUI(initialGame: Game) {
       document.activeElement instanceof HTMLElement ? document.activeElement.dataset : undefined;
     const occupied = bag.slots.filter(Boolean).length;
     element("capacity").textContent = occupied + " / " + bag.slots.length + " ô";
+    const focusedGrid = chestGrid.contains(document.activeElement) ? chestGrid : grid;
     grid.innerHTML = bag.slots
-      .map((slot, i) => slotButton(slot, i, i === inspected, true))
+      .map((slot, i) => slotButton(slot, i, !chest && i === inspected, true))
       .join("");
-    showDetails();
-    showRecipes(recipes, bag);
+    if (chest) {
+      chestGrid.innerHTML = chest.slots.map((slot, i) => slotButton(slot, i, false, true)).join("");
+      element("chest-capacity").textContent =
+        chest.slots.filter(Boolean).length + " / " + chest.slots.length + " ô";
+    } else {
+      showDetails();
+      showRecipes(recipes, bag);
+    }
     note.textContent = message;
 
     // Giữ vị trí điều khiển bằng bàn phím sau khi cập nhật các ô và nút.
     if (focused?.index)
-      grid.querySelectorAll("button")[Number(focused.index)]?.focus({ preventScroll: true });
+      focusedGrid.querySelectorAll("button")[Number(focused.index)]?.focus({ preventScroll: true });
     if (focused?.action)
       details
         .querySelector<HTMLButtonElement>('[data-action="' + focused.action + '"]')
@@ -99,17 +108,23 @@ export function createInventoryUI(initialGame: Game) {
     hotbar.inert = game.dead;
   }
 
-  function toggle(craft = false) {
+  function toggle(craft = false, storage?: Inventory) {
     if (game.dead) return;
     if (panel.open) {
       panel.close();
+      chest = null;
       game.paused = false;
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       return;
     }
+    if (game.paused) return;
+    chest = storage ?? null;
+    panel.setAttribute("aria-label", chest ? "Túi đồ và rương" : "Túi đồ và chế tạo");
+    element("chest-panel").hidden = !chest;
+    element("craft-panel").hidden = details.hidden = element("bag-tip").hidden = !!chest;
     inspected = bag.selected;
     game.paused = true;
-    render();
+    render(chest ? "Chọn đồ trong túi để gửi cả chồng vào rương." : "");
     panel.showModal();
     panel.scrollTop = 0;
     if (craft) {
@@ -124,7 +139,7 @@ export function createInventoryUI(initialGame: Game) {
   }
 
   function select(index: number) {
-    if (game.dead) return;
+    if (game.dead || chest) return;
     if (panel.open) {
       if (bag.slots[inspected]) bag.move(inspected, index);
       bag.select(index);
@@ -151,8 +166,24 @@ export function createInventoryUI(initialGame: Game) {
   grid.addEventListener("click", (event) => {
     const button = clickedButton(event);
     if (!button) return;
+    if (chest) return transfer(bag, chest, Number(button.dataset.index));
     inspected = Number(button.dataset.index);
     render();
+  });
+  function transfer(from: Inventory, to: Inventory, index: number) {
+    const slot = from.slots[index];
+    if (!slot) return;
+    const success = from.transferTo(index, to);
+    const action = from === bag ? "Đã gửi " : "Đã lấy ";
+    render(
+      success
+        ? action + slot.count + " " + Items[slot.id].name.toLowerCase() + "."
+        : "Không đủ chỗ để chuyển cả chồng.",
+    );
+  }
+  chestGrid.addEventListener("click", (event) => {
+    const cell = clickedButton(event);
+    if (chest && cell) transfer(chest, bag, Number(cell.dataset.index));
   });
   grid.addEventListener("dragstart", (event) => {
     const button = clickedButton(event);
@@ -221,5 +252,5 @@ export function createInventoryUI(initialGame: Game) {
     unsubscribe = subscribe();
   }
 
-  return { setGame, toggle, select };
+  return { setGame, toggle, select, openChest: (storage: Inventory) => toggle(false, storage) };
 }

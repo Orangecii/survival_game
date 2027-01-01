@@ -1,35 +1,109 @@
 import { WorldConfig as Config } from "../config/world.config";
+import type { Fire, Structure } from "../features/building/Structure";
 import type { Point } from "../utils/math";
 import { Tile, tileCenter, type TileState } from "./Tile";
 import { generateIsland } from "./TerrainGenerator";
 
 export class World {
   readonly seed: number;
-  fuel: number;
-  fireX: number;
-  fireY: number;
+  readonly camp: Fire = {
+    x: tileCenter(Config.fire.x),
+    y: tileCenter(Config.fire.y),
+    fuel: Config.maxFuel,
+  };
+  readonly fires = new Set<Fire>([this.camp]);
+  readonly structures = new Map<number, Structure>();
   readonly tiles: TileState[][];
   readonly changingTiles = new Set<TileState>();
 
   constructor(seed = Math.floor(Math.random() * 0x100000000)) {
     this.seed = seed >>> 0;
-    this.fuel = Config.maxFuel;
-    this.fireX = tileCenter(Config.fire.x);
-    this.fireY = tileCenter(Config.fire.y);
     this.tiles = generateIsland(this.seed);
   }
 
+  get fireX() {
+    return this.camp.x;
+  }
+  set fireX(value: number) {
+    this.camp.x = value;
+  }
+  get fireY() {
+    return this.camp.y;
+  }
+  set fireY(value: number) {
+    this.camp.y = value;
+  }
+  get fuel() {
+    return this.camp.fuel;
+  }
+  set fuel(value: number) {
+    this.camp.fuel = value;
+  }
   get fireLit() {
-    return this.fuel > 0;
+    return this.camp.fuel > 0;
+  }
+
+  nearestFire(entity: Point, litOnly = true) {
+    let nearest: Fire | undefined;
+    let distance = Infinity;
+    for (const fire of this.fires) {
+      if (litOnly && fire.fuel <= 0) continue;
+      const d = (entity.x - fire.x) ** 2 + (entity.y - fire.y) ** 2;
+      if (d < distance) {
+        distance = d;
+        nearest = fire;
+      }
+    }
+    return nearest;
   }
 
   distanceToFire(entity: Point) {
-    return Math.hypot(entity.x - this.fireX, entity.y - this.fireY);
+    const fire = this.nearestFire(entity);
+    return fire ? Math.hypot(entity.x - fire.x, entity.y - fire.y) : Infinity;
+  }
+
+  structureAt(x: number, y: number) {
+    if (x < 0 || x >= Config.columns || y < 0 || y >= Config.rows) return;
+    return this.structures.get(y * Config.columns + x);
+  }
+
+  addStructure(structure: Structure) {
+    this.structures.set(structure.y * Config.columns + structure.x, structure);
+    if (structure.kind === "fire") this.fires.add(structure.fire);
+  }
+
+  removeStructure(structure: Structure) {
+    this.structures.delete(structure.y * Config.columns + structure.x);
+    if (structure.kind === "fire") this.fires.delete(structure.fire);
+  }
+
+  // Cho phép tương tác với chính ô đích, nhưng không xuyên qua ô chắn phía trước.
+  canReach(entity: Point, column: number, row: number) {
+    const dx = tileCenter(column) - entity.x,
+      dy = tileCenter(row) - entity.y;
+    const steps = Math.ceil(Math.hypot(dx, dy) / 4);
+    let lastX = Math.floor(entity.x / Config.tileSize),
+      lastY = Math.floor(entity.y / Config.tileSize);
+    for (let i = 1; i <= steps; i++) {
+      const x = Math.floor((entity.x + (dx * i) / steps) / Config.tileSize);
+      const y = Math.floor((entity.y + (dy * i) / steps) / Config.tileSize);
+      if (x === lastX && y === lastY) continue;
+      // Không luồn chéo qua góc kín giữa hai ô chắn.
+      if (x !== lastX && y !== lastY && this.isSolid(x, lastY) && this.isSolid(lastX, y))
+        return false;
+      if (x === column && y === row) return true;
+      if (this.isSolid(x, y)) return false;
+      lastX = x;
+      lastY = y;
+    }
+    return true;
   }
 
   isSolid(x: number, y: number) {
     const tile = this.tiles[y]?.[x];
     if (!tile) return true;
+    const structure = this.structureAt(x, y);
+    if (structure) return structure.kind !== "gate" || !structure.open;
     if (tile.type === Tile.TREE) return tile.active;
     return tile.type !== Tile.GRASS && tile.type !== Tile.SAND;
   }
@@ -56,7 +130,7 @@ export class World {
       const x = from.x + (dx * i) / steps,
         y = from.y + (dy * i) / steps;
       if (this.blocked(x, y, half)) return false;
-      if (avoidFire && Math.hypot(x - this.fireX, y - this.fireY) < Config.safeRadius) return false;
+      if (avoidFire && this.distanceToFire({ x, y }) < Config.safeRadius) return false;
     }
     return true;
   }
@@ -78,7 +152,7 @@ export class World {
   }
 
   update(seconds: number, hours: number) {
-    this.fuel = Math.max(0, this.fuel - hours);
+    for (const fire of this.fires) fire.fuel = Math.max(0, fire.fuel - hours);
     // Tài nguyên ngoài màn hình vẫn mọc lại mà không phải duyệt cả đảo.
     for (const tile of this.changingTiles) {
       tile.shake = Math.max(0, tile.shake - seconds);

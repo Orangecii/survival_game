@@ -6,16 +6,15 @@ import { Tile } from "../world/Tile";
 import type { World } from "../world/World";
 
 export function createMinimap(
-  ctx: CanvasRenderingContext2D,
   world: World,
   landscape: HTMLCanvasElement,
+  camera: Camera,
+  player: Point,
 ) {
   const { columns, rows, tileSize, viewWidth, viewHeight } = Config;
   const size = 128;
   const scale = size / (columns * tileSize);
   const height = rows * tileSize * scale;
-  const left = viewWidth - size - 18;
-  const top = 18;
   const map = document.createElement("canvas");
   map.width = size;
   map.height = height;
@@ -30,7 +29,7 @@ export function createMinimap(
     }),
   );
 
-  return function drawMinimap(camera: Camera, player: Point) {
+  function drawMinimap(ctx: CanvasRenderingContext2D, left = viewWidth - size - 18, top = 18) {
     ctx.save();
     ctx.translate(left, top);
     ctx.beginPath();
@@ -44,6 +43,25 @@ export function createMinimap(
     ctx.roundRect(0, 0, size, height, 9);
     ctx.clip();
     ctx.drawImage(map, 0, 0);
+    for (const structure of world.structures.values()) {
+      const important =
+        structure.kind === "chest" || structure.kind === "tent" || structure.kind === "fire";
+      const width = important ? 3 : 1;
+      ctx.fillStyle =
+        structure.kind === "fire"
+          ? structure.fire.fuel > 0
+            ? "#ff9440"
+            : "#91552d"
+          : important
+            ? "#ffda7f"
+            : "#583923";
+      ctx.fillRect(
+        (structure.x + 0.5) * tileSize * scale - width / 2,
+        (structure.y + 0.5) * tileSize * scale - width / 2,
+        width,
+        width,
+      );
+    }
     ctx.strokeStyle = "#ffffffba";
     ctx.strokeRect(camera.x * scale, camera.y * scale, viewWidth * scale, viewHeight * scale);
 
@@ -65,5 +83,18 @@ export function createMinimap(
     ctx.strokeStyle = "#112338";
     ctx.stroke();
     ctx.restore();
-  };
+  }
+
+  function drawGuideMap(surface: HTMLCanvasElement) {
+    // Dùng lại nền của bản đồ nhỏ, chừa khoảng trống cho đường viền ở cả bốn phía.
+    const padding = 5;
+    const zoom = 2;
+    surface.width = (size + padding * 2) * zoom;
+    surface.height = (height + padding * 2) * zoom;
+    const ctx = context2D(surface);
+    ctx.scale(zoom, zoom);
+    drawMinimap(ctx, padding, padding);
+  }
+
+  return { drawMinimap, drawGuideMap };
 }

@@ -1,6 +1,6 @@
-# Đảo sinh tồn 2D · V0.5.1
+# Đảo sinh tồn 2D · V0.6.0
 
-Game sinh tồn trên đảo viết bằng TypeScript và Canvas 2D. V0.5.1 tổ chức mã theo từng tính năng và giữ luật chơi của V0.5.
+Game sinh tồn trên đảo viết bằng TypeScript và Canvas 2D. Trong V0.6.0, bạn có thể dựng căn cứ bằng phím **B** và mở **Sổ tay sinh tồn** bằng phím **H** để xem những gì đã khám phá.
 
 ## Chạy trên máy
 
@@ -15,9 +15,40 @@ Mở địa chỉ Vite in trong Terminal, thường là [http://localhost:5173](
 
 **Chơi ngoại tuyến** bằng cách chạy `npm run build` rồi mở `dist/index.html` trong Chrome. Bạn có thể chép riêng tệp này sang máy khác. Sau mỗi lần sửa mã, chạy lại lệnh build để cập nhật bản ngoại tuyến. Tệp `index.html` ở thư mục gốc là đầu vào của Vite và cần máy chủ phát triển để nạp TypeScript.
 
+## Sổ tay sinh tồn
+
+Nhấn **H** hoặc bấm **Sổ tay** cạnh đồng hồ. Game tạm dừng trong lúc đọc. Chọn một trong mười mục bằng chuột hoặc dùng phím mũi tên khi đang chọn mục. Hai nút ở góc dưới bên phải cũng cho phép lật trang. Nhấn **H**, **Esc** hoặc nút **✕** để quay lại. Lần mở tiếp theo, sổ nhớ mục vừa xem.
+
+Các mục **Điều khiển**, **Sinh tồn**, **Túi đồ**, **Chế tạo** và **Chiến đấu** luôn mở để bạn tra cứu. Chấm xanh trên sổ và bên cạnh tên mục báo có khám phá mới.
+
+- **Vật phẩm** ghi nhận 18 loại đồ khi bạn có chúng trong túi, kể cả đồ tự chế tạo hoặc nấu chín. Chọn một ô mờ để xem gợi ý. Ô đã mở cho biết công dụng, độ bền hoặc giới hạn mỗi chồng và số lượng đang mang.
+- **Sinh vật** ghi nhận thỏ, lợn rừng và sói khi chúng xuất hiện trong khung nhìn. Sau lần gặp đầu, bạn có thể xem tập tính, chỉ số theo ngày hiện tại và chiến lợi phẩm.
+- **Xây dựng** liệt kê năm công trình. Số trước dấu gạch chéo là lượng vật liệu trong túi, số sau là lượng cần dùng.
+- **Bản đồ** hiển thị đảo, vị trí của bạn, trại và các công trình. Dùng nút sao chép ở chân sổ để lấy mã đảo, kể cả khi ván chơi đã kết thúc.
+- **Mẹo chơi** hướng dẫn tìm vật liệu, chừa lối ra cho căn cứ và chuẩn bị cho đêm đầu.
+
+**Tiến độ khám phá** của vật phẩm và sinh vật được lưu vào `localStorage` của trình duyệt ở địa chỉ đang chơi. Nếu trình duyệt chặn lưu trữ, sổ vẫn giữ kiến thức giữa các ván cho tới khi đóng hoặc tải lại trang. Mỗi ván mới bắt đầu với túi cơ bản, trại ban đầu và địa hình nguyên vẹn. Công trình và đồ trong rương chỉ tồn tại trong ván hiện tại.
+
 ## Điều khiển
 
 Dùng **WASD** hoặc **phím mũi tên** để di chuyển, giữ **Shift** để chạy. Nhấn **E** hoặc **Space** để tương tác với mục tiêu đang được gợi ý, **Q** để ăn quả và **R** để chơi lại sau khi chết.
+
+## Xây dựng căn cứ
+
+**Thử dựng rương đầu tiên** bằng cách đứng cạnh một cây và nhấn **E** ba lần để lấy 3 gỗ và 1 sợi cây. Nhấn **B** rồi **4**, chọn ô trống cạnh mình và nhấp chuột. Thoát bằng **Esc**, quay về phía rương và nhấn **E** để mở.
+
+| Phím khi xây | Công trình | Vật liệu          | Cách dùng sau khi thoát chế độ xây                                                              |
+| ------------ | ---------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| **1**        | Tường gỗ   | 2 gỗ              | Chặn người, thú và mũi tên                                                                      |
+| **2**        | Cổng gỗ    | 2 gỗ, 1 sợi cây   | Nhấn **E** để đóng hoặc mở. Để trống lối đi trước khi đóng                                      |
+| **3**        | Lửa trại   | 2 đá, 1 gỗ        | Dùng thêm 1 gỗ với **E** để nhóm lửa. Mỗi gỗ thêm tối đa 4 giờ cháy, giới hạn 14 giờ mỗi bếp    |
+| **4**        | Rương      | 3 gỗ, 1 sợi cây   | Nhấn **E** để mở 12 ô. Bấm vào đồ trong túi hoặc rương để chuyển cả chồng và giữ độ bền dụng cụ |
+| **5**        | Lều nghỉ   | 4 gỗ, 1 dây thừng | Nhấn **E** để hồi tối đa 35 năng lượng. Mỗi lần nghỉ tiêu hao 8 điểm no và 8 điểm nước          |
+
+- Nhấn **B** hoặc bấm **Xây** để mở thanh công cụ. Di chuột để xem trước, nhấp hoặc nhấn **E** để xác nhận ở ô được tô sáng. Khi chuột ở ngoài bản đồ, **E** chọn ô trước mặt. Nhấn **B** hoặc **Esc** để thoát. Thời gian vẫn trôi khi xây.
+- Chọn đất hoặc cát trống trong phạm vi 3,5 ô và không bị vật cản che. Ô xanh cho phép đặt. Ô đỏ cho biết lý do bị chặn. Bạn có thể di chuyển trong khi chọn vị trí.
+- Nhấn **X** khi đang xây, rồi chọn công trình có viền vàng để tháo và thu hồi toàn bộ vật liệu xây. Củi đã thêm vào bếp sẽ mất. Cần lấy hết đồ trong rương và chừa đủ chỗ trong túi trước khi tháo. Trại ban đầu luôn được giữ lại.
+- Mỗi bếp đang cháy đều chiếu sáng, giúp hồi năng lượng, xua sói và cho phép nướng thịt. Biểu tượng lửa cạnh đồng hồ hiển thị nhiên liệu của bếp gần nhất.
 
 ## Chiến đấu và săn thú
 
@@ -57,7 +88,7 @@ Nhấn **I** để mở túi hoặc **C** để xem công thức. Game tạm d�
 | Giáp da         | 3 da thú, 1 dây thừng | Giảm 40% sát thương từ thú trong 16 đòn, không cộng dồn |
 | Đuốc            | 1 gỗ, 1 than          | Tăng gấp đôi bán kính chiếu sáng khi cầm                |
 | Băng cứu thương | 3 thảo dược           | Hồi tối đa 30 máu                                       |
-| Dây thừng       | 2 sợi cây             | Dùng để nâng cấp túi                                    |
+| Dây thừng       | 2 sợi cây             | Dùng để dựng lều, làm cung, may giáp hoặc nâng cấp túi  |
 | Túi mở rộng     | 2 dây thừng, 2 gỗ     | Tăng lên 24 ô, một lần mỗi ván                          |
 
 Rìu và cuốc có độ bền 12 lần sử dụng. Rìu dùng chung độ bền cho chặt cây và chiến đấu. Khi chơi lại, bạn bắt đầu với túi cơ bản và một quả mọng.
@@ -66,11 +97,11 @@ Rìu và cuốc có độ bền 12 lần sử dụng. Rìu dùng chung độ b�
 
 Mỗi ván mới tạo một đảo **128 × 128 ô**. Camera bám theo nhân vật trong khung nhìn 800 × 576 px và dừng ở biên bản đồ. Trại nằm gần tâm đảo. Đi về phía trái từ điểm xuất phát để tìm hồ nước.
 
-Nhấn **M** để ẩn hoặc hiện bản đồ nhỏ. Chấm trắng đánh dấu người chơi, hình thoi cam đánh dấu trại kể cả khi lửa tắt. Khung trắng cho biết phần đảo đang nhìn thấy.
+Nhấn **M** để ẩn hoặc hiện bản đồ nhỏ. Chấm trắng đánh dấu người chơi, hình thoi cam đánh dấu trại kể cả khi lửa tắt. Lều và rương có dấu vàng, bếp mới có dấu cam khi cháy và nâu khi tắt. Khung trắng cho biết phần đảo đang nhìn thấy.
 
-**Chơi lại cùng một đảo** bằng cách thêm mã hiện dưới khung chơi vào cuối địa chỉ, chẳng hạn `index.html?seed=1234`. Mã hợp lệ là số nguyên từ 0 đến 4294967295. Với địa chỉ này, phím **R** sau khi chết sẽ tạo lại địa hình và tài nguyên ban đầu. Vị trí sói vẫn ngẫu nhiên. Bỏ phần `?seed=1234` để mỗi ván tạo đảo mới.
+**Chơi lại cùng một đảo** bằng cách lấy mã ở chân sổ tay và thêm tham số `?seed=` kèm mã đó vào cuối địa chỉ, chẳng hạn `index.html?seed=1234`. Mã hợp lệ là số nguyên từ 0 đến 4294967295. Với địa chỉ này, phím **R** sau khi chết sẽ tạo lại địa hình và tài nguyên ban đầu. Vị trí sói vẫn ngẫu nhiên. Bỏ phần `?seed=1234` để mỗi ván tạo đảo mới.
 
-## Kiến trúc V0.5.1
+## Kiến trúc
 
 [`src/main.ts`](src/main.ts) kết nối các ES Module, tạo ván, gắn điều khiển và bắt đầu vòng lặp. Hạ tầng chung nằm ở cấp `src/`. Mỗi tính năng có thư mục riêng trong `src/features/`, với phần hiển thị trong `ui/` của tính năng đó.
 
@@ -78,23 +109,25 @@ Nhấn **M** để ẩn hoặc hiện bản đồ nhỏ. Chấm trắng đánh d
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`src/core/`](src/core/)                             | `Game` giữ trạng thái một ván. `GameLoop` quản lý khung hình. `InputManager` đọc bàn phím. `EventBus` chuyển thông báo khi trạng thái thay đổi. |
 | [`src/config/`](src/config/)                         | Các thông số của trò chơi, bản đồ, khung nhìn, chiến đấu và túi đồ                                                                              |
-| [`src/data/`](src/data/)                             | Khai báo vật phẩm, nguyên liệu và kết quả chế tạo, vũ khí, chỉ số và đồ rơi của thú                                                             |
+| [`src/data/`](src/data/)                             | Vật phẩm, công thức, chi phí xây dựng, nội dung sổ tay, vũ khí, chỉ số và đồ rơi của thú                                                        |
 | [`src/features/player/`](src/features/player/)       | Nhân vật, xử lý di chuyển và vẽ nhân vật                                                                                                        |
 | [`src/features/survival/`](src/features/survival/)   | Tiêu hao chỉ số, tương tác, thu thập và sử dụng đồ                                                                                              |
 | [`src/features/inventory/`](src/features/inventory/) | Xếp chồng, đổi ô, độ bền, thanh nhanh và cửa sổ túi                                                                                             |
 | [`src/features/crafting/`](src/features/crafting/)   | Kiểm tra nguyên liệu, chỗ trống, nâng cấp túi và hiển thị công thức                                                                             |
+| [`src/features/building/`](src/features/building/)   | Kiểm tra vị trí, dựng và tháo công trình, vận hành cổng và lều, vẽ công trình và thanh công cụ                                                  |
+| [`src/features/discovery/`](src/features/discovery/) | Ghi nhận vật phẩm trong túi và sinh vật trong khung nhìn. [GuideProgress.ts](src/ui/guide/GuideProgress.ts) đọc và lưu tiến độ trên trình duyệt |
 | [`src/features/combat/`](src/features/combat/)       | Chọn mục tiêu, sát thương, đường bay của tên, né và hiệu ứng                                                                                    |
 | [`src/features/enemies/`](src/features/enemies/)     | Tạo thú, điều khiển hành vi, di chuyển và vẽ thú                                                                                                |
 | [`src/world/`](src/world/)                           | Sinh đảo theo mã, va chạm, tài nguyên, lửa và tìm đường bằng A*                                                                                 |
 | [`src/rendering/`](src/rendering/)                   | Camera, nền, cây, ánh sáng và thứ tự vẽ trên Canvas                                                                                             |
-| [`src/ui/`](src/ui/)                                 | Thanh trạng thái, bản đồ nhỏ, màn hình kết thúc, tiện ích DOM và CSS chung                                                                      |
+| [`src/ui/`](src/ui/)                                 | Thanh trạng thái, [sổ tay](src/ui/guide/), bản đồ nhỏ, màn hình kết thúc, tiện ích DOM và CSS chung                                             |
 | [`src/utils/`](src/utils/)                           | Tọa độ, nội suy và số ngẫu nhiên theo mã đảo                                                                                                    |
 
 Để sửa cách **gộp vật phẩm trong túi**, xem [Inventory.ts](src/features/inventory/Inventory.ts). Số món mỗi chồng nằm trong [items.ts](src/data/items.ts). Bố cục từng ô nằm trong [InventoryUI.ts](src/features/inventory/ui/InventoryUI.ts) và [inventory.css](src/features/inventory/ui/inventory.css). Khi thay đổi luật chơi, thêm kiểm thử tương ứng vào `tests/`.
 
 ### Luồng cập nhật
 
-Mỗi khung hình, `Game.update()` nhận thời gian và hướng di chuyển, cập nhật nhân vật, chỉ số sinh tồn, thế giới, chiến đấu và thú. Sau đó `Renderer` vẽ khung hình và `HUD` cập nhật các thanh chỉ số. Khi mở túi, vòng lặp tạm dừng mô phỏng. Thanh nhanh nhận thông báo từ `Inventory.changed` và `Game.ended`. Khi chơi lại, giao diện ngừng theo dõi ván cũ rồi đăng ký với ván mới.
+Mỗi khung hình, `Game.update()` nhận thời gian và hướng di chuyển, cập nhật nhân vật, chỉ số sinh tồn, thế giới, chiến đấu và thú. Sau đó `Renderer` vẽ khung hình và `HUD` cập nhật các thanh chỉ số. Khi mở túi hoặc sổ tay, vòng lặp tạm dừng mô phỏng. Thanh nhanh nhận thông báo từ `Inventory.changed` và `Game.ended`. Khi chơi lại, giao diện ngừng theo dõi ván cũ rồi đăng ký với ván mới.
 
 Luật chơi chạy độc lập với trình duyệt. ESLint kiểm tra các phụ thuộc từ phần mô phỏng vào UI hoặc Canvas. Mã giao diện đọc trạng thái và gọi hành động của các hệ thống. Chỉ đăng ký vòng lặp và bộ xử lý bàn phím một lần.
 

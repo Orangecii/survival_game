@@ -1,0 +1,209 @@
+import type { Game } from "../../core/Game";
+import {
+  animalNotes,
+  animalClues,
+  itemClues,
+  controls,
+  dodgeTip,
+  notes,
+  type ChapterId,
+} from "../../data/guide";
+import { Buildings, buildingKinds } from "../../data/buildings";
+import { buildCost, buildingIcon } from "../../features/building/ui/BuildingUI";
+import { itemIds, animalKinds } from "../../features/discovery/Discoveries";
+import { itemEntries, Items } from "../../data/items";
+import { recipeIds, Recipes } from "../../data/recipes";
+import { Crafting } from "../../features/crafting/CraftingSystem";
+import { createAnimal } from "../../features/enemies/Animal";
+import { drawAnimal } from "../../features/enemies/ui/AnimalRenderer";
+import { itemIcon } from "../../features/inventory/ui/ItemIcon";
+import { context2D } from "../../rendering/canvas";
+
+function tip(text: string) {
+  return `<p class="guide-tip">${itemIcon("torch")}<span>${text}</span></p>`;
+}
+
+function controlsPage() {
+  const rows = controls.map(([binding, action]) => {
+    const keys = binding
+      .split(" / ")
+      .map((key) => `<kbd>${key}</kbd>`)
+      .join(" / ");
+    return `<div><dt>${keys}</dt><dd>${action}</dd></div>`;
+  });
+  return (
+    `<dl class="guide-controls">${rows.join("")}</dl>` +
+    tip("Trước khi trời tối lúc 20 giờ, hãy kiếm gỗ và thêm củi vào lửa trại để xua sói.")
+  );
+}
+
+function notesPage(id: keyof typeof notes) {
+  const rows = notes[id].map(({ icon, title, text }) => {
+    const art =
+      icon === "water"
+        ? '<svg viewBox="0 0 32 32" class="item-icon" aria-hidden="true"><path fill="#58b4ef" stroke="#162328" stroke-width="1.6" d="M16 2Q5 15 5 20a11 11 0 0 0 22 0Q27 15 16 2"/><path fill="none" stroke="#bdeaff" stroke-width="3" stroke-linecap="round" d="M10 21q0 3 4 4"/></svg>'
+        : itemIcon(icon);
+    return `<article>${art}<div><h4>${title}</h4><p>${text}</p></div></article>`;
+  });
+  return `<div class="guide-notes">${rows.join("")}</div>` + (id === "combat" ? tip(dodgeTip) : "");
+}
+
+function recipesPage() {
+  const rows = recipeIds.map((id) => {
+    const cost = itemEntries(Recipes[id].cost)
+      .map(([item, n]) => `${n} ${Items[item].name.toLowerCase()}`)
+      .join(" · ");
+    return `<article title="${Crafting.description(id)}">${itemIcon(id)}
+      <div><h4>${Crafting.name(id)}</h4><p>${cost}</p></div></article>`;
+  });
+  return (
+    `<div class="guide-recipes">${rows.join("")}</div>` +
+    tip("Đóng sổ và nhấn C để chế tạo. Đốn hết một cây rồi nhặt đá cạnh trại là đủ làm giáo.")
+  );
+}
+
+function progress(count: number, total: number) {
+  return `<div class="discovery-progress"><span>Đã khám phá <b>${count} / ${total}</b></span><progress max="${total}" value="${count}" aria-label="Tiến độ khám phá"></progress></div>`;
+}
+
+function itemsPage(page: HTMLElement, game: Game) {
+  const known = game.discoveries.items;
+  page.innerHTML = progress(known.size, itemIds.length);
+  const grid = document.createElement("div");
+  grid.className = "field-items";
+  const detail = document.createElement("article");
+  detail.className = "field-detail";
+  detail.setAttribute("aria-live", "polite");
+  const buttons = itemIds.map((id, index) => {
+    const entry = document.createElement("button");
+    const found = known.has(id);
+    const title = found ? Items[id].name : "Chưa tìm thấy";
+    entry.innerHTML = itemIcon(id);
+    entry.classList.toggle("undiscovered", !found);
+    entry.title = title;
+    entry.setAttribute("aria-label", found ? title : `Vật phẩm ${index + 1} chưa tìm thấy`);
+    entry.addEventListener("click", () => select(index));
+    grid.append(entry);
+    return entry;
+  });
+  function select(index: number) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)));
+    const id = itemIds[index],
+      item = Items[id];
+    const found = known.has(id);
+    const stats = item.durability ? `Độ bền ${item.durability}` : `Tối đa ${item.stack} mỗi ô`;
+    detail.innerHTML = `<span class="${found ? "" : "undiscovered"}">${itemIcon(id)}</span><div>
+      <h4>${found ? item.name : "Chưa tìm thấy"}</h4>
+      <p>${found ? item.info : itemClues[id]}</p>
+      <small>${found ? stats + " · Trong túi " + game.player.inventory.count(id) : "Nhặt hoặc chế tạo để mở mục này."}</small>
+      </div>`;
+  }
+  page.append(grid, detail);
+  const last = Array.from(known).at(-1);
+  select(last ? itemIds.indexOf(last) : 0);
+}
+
+function buildingPage(page: HTMLElement, game: Game) {
+  const list = document.createElement("div");
+  list.className = "guide-buildings";
+  buildingKinds.forEach((kind, index) => {
+    const entry = document.createElement("article");
+    const { name, cost, info } = Buildings[kind];
+    entry.innerHTML = `<div><h4><kbd>${index + 1}</kbd> ${name} <span class="build-cost">${buildCost(cost, game)}</span></h4><p>${info}</p></div>`;
+    entry.prepend(buildingIcon(kind));
+    list.append(entry);
+  });
+  page.append(list);
+  page.insertAdjacentHTML(
+    "beforeend",
+    tip(
+      "Nhấn B, chọn 1–5 rồi nhấp ô đất trống hoặc nhấn E. X để tháo và thu hồi vật liệu. Esc để thoát. Thời gian vẫn trôi khi xây.",
+    ),
+  );
+}
+
+function animalsPage(page: HTMLElement, game: Game) {
+  const known = game.discoveries.animals;
+  page.innerHTML = progress(known.size, animalKinds.length);
+  const list = document.createElement("div");
+  list.className = "guide-animals";
+  for (const kind of animalKinds) {
+    const animal = createAnimal(kind, 28, 30, game.day);
+    const entry = document.createElement("article");
+    const portrait = document.createElement("canvas");
+    portrait.width = 168;
+    portrait.height = 144;
+    portrait.setAttribute("aria-hidden", "true");
+    const ctx = context2D(portrait);
+    ctx.scale(3, 3);
+    drawAnimal(ctx, animal);
+    const loot = itemEntries(animal.loot)
+      .map(([id, count]) => `${itemIcon(id)} ${count} ${Items[id].name.toLowerCase()}`)
+      .join("");
+    if (!known.has(kind)) {
+      portrait.className = "undiscovered";
+      entry.innerHTML = `<div><h4>Chưa bắt gặp</h4><p>${animalClues[kind]}</p></div>`;
+    } else
+      entry.innerHTML = `<div><h4>${animal.name} <small>${animal.maxHp} máu · ${animal.attack} sát thương</small></h4>
+      <p>${animalNotes[kind]}</p><div class="guide-loot">${loot}</div></div>`;
+    entry.prepend(portrait);
+    list.append(entry);
+  }
+  page.append(list);
+}
+
+export function renderPage(
+  page: HTMLElement,
+  id: ChapterId,
+  game: Game,
+  drawMap: (surface: HTMLCanvasElement) => void,
+) {
+  switch (id) {
+    case "controls":
+      page.innerHTML = controlsPage();
+      break;
+    case "survival":
+    case "inventory":
+    case "tips":
+    case "combat":
+      page.innerHTML = notesPage(id);
+      break;
+    case "crafting":
+      page.innerHTML = recipesPage();
+      break;
+    case "animals":
+      animalsPage(page, game);
+      break;
+    case "items":
+      itemsPage(page, game);
+      break;
+    case "building":
+      buildingPage(page, game);
+      break;
+    case "map": {
+      const map = document.createElement("canvas");
+      map.setAttribute("aria-label", "Đảo hiện tại và vị trí của bạn");
+      drawMap(map);
+      const legend = document.createElement("div");
+      legend.className = "guide-map";
+      legend.innerHTML = `<div>
+        <h4>Đảo của bạn</h4>
+        <p>Nhấn M khi chơi để ẩn hoặc hiện bản đồ nhỏ.</p>
+        <ul>
+          <li><i></i>Vị trí của bạn</li>
+          <li><i></i>Trại, kể cả khi lửa tắt</li>
+          <li><i></i>Vùng đang nhìn thấy</li>
+          <li><i></i>Lều, rương và bếp mới</li>
+        </ul></div>`;
+      legend.prepend(map);
+      page.append(legend);
+      page.insertAdjacentHTML(
+        "beforeend",
+        tip(
+          `Để chơi lại đảo này, thêm <code>?seed=${game.world.seed}</code> vào cuối địa chỉ game rồi mở lại. Địa hình sẽ giống nhau, vị trí thú có thể thay đổi.`,
+        ),
+      );
+      break;
+    }
+  }
+}

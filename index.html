@@ -8,7 +8,17 @@
   </head>
   <body>
     <div class="game">
-      <div id="hud"></div>
+      <div id="hud">
+        <button
+          id="open-guide"
+          aria-haspopup="dialog"
+          aria-controls="guide"
+          aria-keyshortcuts="H"
+          title="Sổ tay sinh tồn (H)"
+        >
+          <span class="book-icon" aria-hidden="true"></span>Sổ tay <kbd>H</kbd>
+        </button>
+      </div>
       <div class="wrap">
         <canvas id="c"></canvas>
         <div id="over">
@@ -21,7 +31,16 @@
         <div id="hotbar" class="slots" role="group" aria-label="Thanh phím nhanh"></div>
         <button id="open-bag">Túi đồ <kbd>I</kbd></button>
         <button id="open-craft">Chế tạo <kbd>C</kbd></button>
+        <button id="open-build" aria-keyshortcuts="B" aria-controls="build-bar">
+          Xây <kbd>B</kbd>
+        </button>
       </div>
+      <section id="build-bar" aria-label="Xây dựng" hidden>
+        <div id="build-tools"></div>
+        <div class="build-info">
+          <span id="build-info"></span><button id="close-build">Thoát <kbd>Esc</kbd></button>
+        </div>
+      </section>
       <dialog id="pack" aria-label="Túi đồ và chế tạo">
         <header>
           <h2>Túi đồ</h2>
@@ -32,7 +51,7 @@
         <div class="pack-columns">
           <section aria-label="Đồ mang theo">
             <div id="bag-slots" class="slots"></div>
-            <p class="tip">
+            <p id="bag-tip" class="tip">
               Kéo thả để đổi ô. Chọn vật phẩm rồi nhấn <kbd>1–9</kbd> để đặt lên thanh nhanh.
             </p>
             <div id="details"></div>
@@ -42,19 +61,46 @@
             <h3 tabindex="-1">Chế tạo <span id="craft-count"></span></h3>
             <div id="recipes"></div>
           </section>
+          <section id="chest-panel" aria-label="Rương đồ" hidden>
+            <h3>Rương đồ <span id="chest-capacity"></span></h3>
+            <div id="chest-slots" class="slots"></div>
+            <p>Chọn đồ trong rương để lấy lại. Dụng cụ giữ nguyên độ bền.</p>
+          </section>
         </div>
       </dialog>
-      <div class="help">
-        <kbd>J</kbd> đánh mục tiêu gần nhất · <kbd>Chuột trái</kbd> ngắm và đánh · <kbd>K</kbd> né ·
-        <kbd>E</kbd> nhặt đồ, nướng thịt<br />
-        <kbd>1–9</kbd> chọn ô · <kbd>F</kbd> dùng vật phẩm · <kbd>I</kbd> túi đồ · <kbd>C</kbd> chế
-        tạo · <kbd>Esc</kbd> đóng<br />
-        <kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>E</kbd> /
-        <kbd>Space</kbd> thu thập, uống nước, thêm củi · <kbd>Q</kbd> ăn quả<br />
-        <kbd>M</kbd> ẩn/hiện bản đồ nhỏ · Chấm trắng là bạn, dấu cam là trại · Mã đảo
-        <span id="seed"></span><br />
-        Ban đêm có sói. Đứng gần lửa để hồi năng lượng và xua sói. Nhớ thêm củi trước khi trời tối.
-      </div>
+      <dialog id="guide" aria-labelledby="guide-title">
+        <header>
+          <div>
+            <h2 id="guide-title">
+              <span class="book-icon" aria-hidden="true"></span>Sổ tay sinh tồn
+            </h2>
+            <span id="guide-status"></span>
+          </div>
+          <button id="close-guide" aria-label="Đóng sổ tay" title="Đóng (Esc)">✕</button>
+        </header>
+        <div class="guide-body">
+          <div id="guide-tabs" role="tablist" aria-label="Chủ đề" aria-orientation="vertical"></div>
+          <div id="guide-pages"></div>
+        </div>
+        <footer>
+          <div class="guide-seed">
+            <span>Mã đảo</span> <code id="seed"></code>
+            <button id="copy-seed" aria-label="Sao chép mã đảo" title="Sao chép mã đảo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+              </svg>
+              <span>Sao chép</span>
+            </button>
+            <span id="copy-feedback" role="status"></span>
+          </div>
+          <div class="guide-nav">
+            <button id="guide-prev" aria-label="Trang trước">‹</button>
+            <span id="guide-page-number"></span>
+            <button id="guide-next" aria-label="Trang tiếp theo">›</button>
+          </div>
+        </footer>
+      </dialog>
     </div>
   </body>
 </html>

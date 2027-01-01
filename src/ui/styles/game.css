@@ -15,12 +15,17 @@ body {
   padding: 16px 10px;
 }
 .game {
+  --accent: #f3c77b;
+  --line: #354557;
+  --soft: #a7b7c9;
+  --mint: #80debc;
+
   width: 100%;
   max-width: 800px;
 }
 #hud {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
+  grid-template-columns: repeat(3, minmax(max-content, 1fr)) minmax(max-content, 1.2fr) auto auto;
   gap: 10px;
   align-items: center;
   background: #1b232e;
@@ -31,6 +36,7 @@ body {
 }
 .stat .lbl {
   display: flex;
+  gap: 4px;
   justify-content: space-between;
   margin-bottom: 3px;
 }
@@ -53,7 +59,7 @@ body {
 .wrap {
   position: relative;
 }
-canvas {
+#c {
   cursor: crosshair;
   width: 100%;
   display: block;
@@ -86,12 +92,6 @@ canvas {
   color: #fff;
   cursor: pointer;
 }
-.help {
-  margin: 10px 2px 0;
-  font-size: 13px;
-  color: #9aa7b8;
-  line-height: 1.7;
-}
 kbd {
   background: #2a3544;
   border-radius: 5px;
@@ -99,12 +99,27 @@ kbd {
   font-size: 12px;
   color: #e8ecf2;
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   #hud {
     grid-template-columns: 1fr 1fr;
   }
   #side {
-    grid-column: 1/-1;
+    grid-column: 1;
     text-align: left;
+  }
+}
+@media (max-height: 810px) {
+  body {
+    padding-block: 6px;
+  }
+  #hud {
+    padding-block: 6px;
+    margin-bottom: 6px;
+    row-gap: 6px;
+  }
+}
+@media (min-width: 761px) and (max-height: 750px) {
+  .game {
+    max-width: clamp(700px, calc((100dvh - 176px) / 0.72), 800px);
   }
 }

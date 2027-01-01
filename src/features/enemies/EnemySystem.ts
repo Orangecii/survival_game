@@ -23,8 +23,7 @@ export class EnemySystem {
       const y = tileCenter(Math.floor((player.y + Math.sin(angle) * radius) / Config.tileSize));
       if (world.blocked(x, y, 10) || this.animals.some((a) => Math.hypot(a.x - x, a.y - y) < 64))
         continue;
-      if (kind === "wolf" && world.fireLit && world.distanceToFire({ x, y }) < Config.safeRadius)
-        continue;
+      if (kind === "wolf" && world.distanceToFire({ x, y }) < Config.safeRadius) continue;
       this.animals.push(createAnimal(kind, x, y, game.day));
       if (kind === "wolf") game.say("Có tiếng sói tru…", "#ffb3b3");
       break;
@@ -104,14 +103,13 @@ export class EnemySystem {
     }
 
     const wolf = a.kind === "wolf";
+    const fire = wolf ? world.nearestFire(a) : undefined;
     if (
-      wolf &&
-      world.fireLit &&
+      fire &&
       (world.distanceToFire(a) < Config.safeRadius ||
         world.distanceToFire(player) < Config.safeRadius)
     ) {
       a.warning = 0;
-      const fire = { x: world.fireX, y: world.fireY };
       if (world.distanceToFire(a) < Config.safeRadius + 50) this.wander(world, a, seconds, fire);
       else a.state = "guard";
       return;
@@ -134,14 +132,7 @@ export class EnemySystem {
     } else {
       if (a.state !== "chase") a.repath = 0;
       a.state = "chase";
-      approach(
-        world,
-        a,
-        player,
-        a.speed,
-        seconds,
-        wolf && world.fireLit && world.distanceToFire(a) < 420,
-      );
+      approach(world, a, player, a.speed, seconds, wolf && world.distanceToFire(a) < 420);
     }
   }
 }

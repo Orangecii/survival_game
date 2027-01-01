@@ -14,7 +14,8 @@ export function createHUD(onRestart: () => void) {
   const result = element("over-text");
   element("restart").addEventListener("click", onRestart);
 
-  hud.innerHTML =
+  hud.insertAdjacentHTML(
+    "afterbegin",
     stats
       .map(
         ({ key, label, color }) => `
@@ -24,7 +25,8 @@ export function createHUD(onRestart: () => void) {
     </div>`,
       )
       .join("") +
-    '<div id="side"><span id="time"></span><br><span id="resources"></span> &nbsp; <span id="items"></span></div>';
+      '<div id="side"><span id="time"></span><br><span id="resources"></span> &nbsp; <span id="items"></span></div>',
+  );
 
   const bars = stats.map(({ key }) => ({
     key,
@@ -33,6 +35,7 @@ export function createHUD(onRestart: () => void) {
   }));
   const time = element("time");
   const items = element("items");
+  items.title = "Nhiên liệu còn lại ở lửa trại gần nhất";
   const pad = (value: number) => String(Math.floor(value)).padStart(2, "0");
 
   return function updateUI(game: Game) {
@@ -42,7 +45,8 @@ export function createHUD(onRestart: () => void) {
       fill.style.width = (player[key] / Config.maxStat) * 100 + "%";
     }
 
-    const fuel = world.fireLit ? Math.ceil(world.fuel) + "h" : "tắt";
+    const nearest = world.nearestFire(player, false) ?? world.camp;
+    const fuel = nearest.fuel > 0 ? Math.ceil(nearest.fuel) + "h" : "tắt";
     time.textContent = `${game.isNight ? "🌙" : "☀️"} Ngày ${game.day}, ${pad(hour)}:${pad((hour % 1) * 60)}`;
     items.textContent = `🔥 ${fuel}`;
 

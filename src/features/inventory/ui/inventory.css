@@ -1,10 +1,3 @@
-.game {
-  --accent: #f3c77b;
-  --line: #354557;
-  --soft: #a7b7c9;
-  --mint: #80debc;
-}
-
 #equipment,
 #pack {
   color: #eef4fa;
@@ -12,7 +5,7 @@
 }
 #equipment {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   align-items: stretch;
   gap: 8px;
   margin-top: 10px;
@@ -46,7 +39,7 @@
   cursor: default;
 }
 #equipment > button {
-  padding: 0 14px;
+  padding: 0 11px;
 }
 #equipment kbd {
   display: inline-block;
@@ -203,7 +196,8 @@
 .pack-columns section {
   min-width: 0;
 }
-#bag-slots {
+#bag-slots,
+#chest-slots {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
@@ -285,13 +279,14 @@
 }
 @media (max-width: 720px) {
   #equipment {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
   #hotbar {
     grid-column: 1 / -1;
   }
   #equipment > button {
     min-height: 36px;
+    padding-inline: 3px;
   }
   #pack header {
     padding: 10px 14px;
